@@ -1,0 +1,2864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TF2 常青箱 / 光剑箱 / 2026战绘箱模拟器 v2.3 (中英双语 + Wiki 图标)</title>
+  <style>
+    :root {
+      --bg-0: #14110e;
+      --bg-1: #1f1b17;
+      --bg-2: #2a241f;
+      --bg-3: #362e27;
+      --border: #4b3f34;
+      --text: #eee7dd;
+      --muted: #a99c89;
+      --amber: #cf6a32;
+      --gold: #e8bc4f;
+      --green: #6ec473;
+      --red: #e36161;
+      --cyan: #6ec8f5;
+
+      /* TF2 Grade & Quality Colors */
+      --g-mercenary: #4b69ff;
+      --g-commando: #8847ff;
+      --g-assassin: #d32ce6;
+      --g-elite: #eb4b4b;
+      --q-strange: #cf6a32;
+      --q-unusual: #8650ac;
+      --q-bonus: #ffd700;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #2c2218 0%, var(--bg-0) 62%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    a { color: #f2bc72; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    header {
+      background: rgba(20, 17, 14, 0.94);
+      border-bottom: 2px solid var(--amber);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #d66f33, #8f3b15);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      letter-spacing: 0.4px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; }
+    .brand small { display: block; color: var(--muted); font-size: 11px; }
+
+    .settings-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+    }
+    .setting-chip {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+    }
+    .setting-chip input[type="number"] {
+      width: 54px;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 4px;
+      padding: 2px 4px;
+      font-size: 12px;
+      text-align: right;
+    }
+    .setting-chip input[type="checkbox"] { accent-color: var(--amber); cursor: pointer; }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .mode-btn {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--amber);
+      color: #fff;
+    }
+
+    main {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ===== Universal Wiki Thumbnail Container ===== */
+    .wiki-thumb {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: 6px;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.08) 0%, rgba(16, 13, 10, 0.92) 78%);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      user-select: none;
+    }
+    .wiki-thumb img {
+      width: 88%;
+      height: 88%;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+      pointer-events: none;
+    }
+    .wiki-thumb.is-loaded img { opacity: 1; }
+    .wiki-thumb .thumb-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      text-align: center;
+      padding: 2px;
+      transition: opacity 0.18s ease;
+    }
+    .wiki-thumb.is-loaded .thumb-fallback { opacity: 0; pointer-events: none; }
+    .wiki-thumb.is-fallback img { display: none; }
+    .wiki-thumb.is-fallback .thumb-fallback { opacity: 1; }
+
+    /* Sizes */
+    .thumb-case { width: 52px; height: 52px; }
+    .thumb-stage { width: 64px; height: 64px; }
+    .thumb-roll { width: 60px; height: 56px; background: transparent; border: none; }
+    .thumb-roll img { width: 96%; height: 96%; }
+    .thumb-banner { width: 78px; height: 78px; border-width: 2px; }
+    .thumb-row { width: 44px; height: 44px; }
+    .thumb-mini { width: 26px; height: 26px; border-radius: 4px; }
+    .thumb-mini .thumb-fallback { font-size: 9px; }
+
+    /* Case Grid */
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 10px;
+    }
+    .case-card {
+      background: var(--bg-2);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .case-card:hover { border-color: #8f7255; transform: translateY(-2px); }
+    .case-card.active {
+      border-color: var(--gold);
+      background: linear-gradient(160deg, #362a1d 0%, var(--bg-2) 100%);
+      box-shadow: 0 0 0 1px rgba(232, 188, 79, 0.35);
+    }
+    .case-main-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .case-text-col {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .case-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      gap: 4px;
+    }
+    .case-tag {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #3f3428;
+      color: #f4d390;
+      flex-shrink: 0;
+    }
+    .case-tag.wp { background: #1e3b4e; color: #7ed1ff; }
+    .case-tag.hw { background: #3b2349; color: #dda8ff; }
+    .case-tag.inv { background: #1b4332; color: #7df5b8; }
+    .case-tag.hot { background: #5a221d; color: #ffab91; }
+    .case-name-zh {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .case-name-en {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .case-meta {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 6px;
+      font-size: 11px;
+    }
+    .price-ref { color: var(--gold); font-weight: 700; text-align: right; }
+
+    /* Stage */
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .stage-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 260px;
+    }
+    .stage-case-info h2 { font-size: 18px; color: var(--text); }
+    .stage-case-info p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .cost-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .cost-pill {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      color: var(--text);
+    }
+    .cost-pill.tip {
+      background: rgba(110, 196, 115, 0.12);
+      border-color: rgba(110, 196, 115, 0.45);
+      color: #9de8a1;
+    }
+    .cost-pill.warn {
+      background: rgba(227, 97, 97, 0.12);
+      border-color: rgba(227, 97, 97, 0.45);
+      color: #ffadad;
+    }
+
+    /* Roulette */
+    .roulette-wrap {
+      position: relative;
+      height: 176px;
+      background: #0f0d0b;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .roulette-wrap::before,
+    .roulette-wrap::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 78px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .roulette-wrap::before { left: 0; background: linear-gradient(90deg, #0f0d0b 15%, transparent); }
+    .roulette-wrap::after { right: 0; background: linear-gradient(270deg, #0f0d0b 15%, transparent); }
+    .roulette-needle {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      margin-left: -1.5px;
+      background: var(--gold);
+      box-shadow: 0 0 10px rgba(232, 188, 79, 0.9);
+      z-index: 5;
+      pointer-events: none;
+    }
+    .roulette-track {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      gap: 8px;
+      will-change: transform;
+    }
+    .r-card {
+      flex: 0 0 162px;
+      height: 148px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #2d2620 0%, #1d1814 100%);
+      border: 1px solid var(--border);
+      border-bottom: 4px solid var(--g-mercenary);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .r-card.grade-commando { border-bottom-color: var(--g-commando); }
+    .r-card.grade-assassin { border-bottom-color: var(--g-assassin); }
+    .r-card.grade-elite {
+      border-bottom-color: var(--g-elite);
+      background: linear-gradient(180deg, #3c1f1f 0%, #1e1515 100%);
+    }
+    .r-card.is-unusual {
+      border-color: var(--q-unusual);
+      border-bottom-color: var(--q-unusual);
+      background: linear-gradient(180deg, #3c2152 0%, #1c1324 100%);
+      box-shadow: inset 0 0 22px rgba(154, 92, 206, 0.58);
+    }
+    .r-card.is-strange:not(.is-unusual) {
+      box-shadow: inset 0 0 14px rgba(207, 106, 50, 0.45);
+    }
+    .r-grade-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      line-height: 1.1;
+    }
+    .r-thumb-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 58px;
+      width: 100%;
+    }
+    .r-title-zh {
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .r-title-en {
+      font-size: 10px;
+      color: #c7baa6;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .r-sub {
+      font-size: 10px;
+      color: var(--muted);
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* 自动回退为纯文字卡片模式 */
+    .r-card.card-text-mode {
+      justify-content: space-between;
+      padding: 10px 9px;
+    }
+    .r-card.card-text-mode .r-thumb-wrap { display: none; }
+    .r-card.card-text-mode .r-title-zh {
+      font-size: 13px;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      margin-top: auto;
+    }
+    .r-card.card-text-mode .r-title-en {
+      font-size: 10.5px;
+      margin-bottom: auto;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg-3);
+      color: var(--text);
+      transition: filter 0.12s ease, transform 0.08s ease;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.12); }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #d87435, #a9471a);
+      border-color: #f0955a;
+      color: #fff;
+    }
+    .btn-ten {
+      background: linear-gradient(135deg, #8b5e22, #634115);
+      border-color: var(--gold);
+      color: #fff4d1;
+    }
+    .btn-danger { background: #4a2323; border-color: #7d3636; color: #ffb3b3; padding: 6px 12px; font-size: 12px; }
+    .btn-small { padding: 4px 9px; font-size: 11px; }
+
+    /* Result Banner */
+    .result-banner {
+      margin-top: 14px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .result-banner.show { display: flex; }
+    .result-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .result-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 240px;
+    }
+    .result-main { display: flex; flex-direction: column; gap: 3px; }
+    .result-name { font-size: 16px; font-weight: 800; line-height: 1.3; }
+    .result-en-sub { font-size: 12px; color: #cfc3b0; font-weight: 600; }
+    .result-desc { font-size: 11.5px; color: #b8aa96; }
+    .result-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 2px; }
+    .result-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .bonus-strip {
+      background: rgba(255, 215, 0, 0.08);
+      border: 1px dashed rgba(255, 215, 0, 0.45);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .bonus-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .bonus-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .ext-link {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      color: #f0c078;
+      display: inline-block;
+    }
+    .ext-link:hover { background: var(--bg-3); text-decoration: none; }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+    .stat-box {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-value { font-size: 17px; font-weight: 800; margin-top: 2px; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    .grade-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .filter-row select {
+      background: var(--bg-0);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(75, 63, 52, 0.55);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { color: var(--muted); font-weight: 600; background: var(--bg-2); }
+    tr:hover td { background: rgba(255, 255, 255, 0.025); }
+
+    .item-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .item-cell-info { min-width: 0; }
+    .item-en-line { font-size: 11px; color: #c7baa6; }
+    .item-desc-line { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+    .bonus-inline {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #ffe066;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .src-badge {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-weight: 700;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .src-stn { background: #214634; color: #79e29c; }
+    .src-est { background: #473b22; color: #e8c776; }
+    .src-cust { background: #273e5c; color: #8bc4ff; }
+    .src-bonus { background: #4f3e12; color: #ffe066; }
+
+    .price-edit-input {
+      width: 78px;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 11px;
+      text-align: right;
+    }
+    .inv-empty { text-align: center; color: var(--muted); padding: 26px 12px; font-size: 13px; }
+    .note-box {
+      background: rgba(232, 188, 79, 0.08);
+      border: 1px solid rgba(232, 188, 79, 0.3);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 11px;
+      color: #e2d4b4;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+
+    .pool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .pool-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .pool-card h3 {
+      font-size: 13px;
+      color: var(--gold);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .fx-chip {
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      color: #e3c8ff;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .fx-chip.smissmas { border-color: #4f86b8; color: #9ed9ff; }
+    .fx-chip.wp { border-color: #b86832; color: #ffc18e; }
+    .fx-chip.inv { border-color: #2f8c66; color: #8af5c4; }
+    .fx-chip.excl { border-color: #9e6b29; color: #ffe08a; }
+
+    footer {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 16px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .brand h1 { font-size: 15px; }
+      .r-card { flex: 0 0 138px; height: 134px; }
+      .roulette-wrap { height: 162px; }
+      .thumb-roll { width: 48px; height: 46px; }
+      .r-thumb-wrap { height: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">TF2 SIM v2.3</span>
+        <div>
+          <h1>TF2 常青箱 / 光剑箱 / 2026 战绘箱开箱模拟器</h1>
+          <small>中英双语说明 · TF2 Wiki 缩略图 · 11 箱全收录 · STN / 商店双成本</small>
+        </div>
+      </div>
+
+      <div class="settings-bar">
+        <div class="mode-switch" title="切换专属钥匙进货成本计算方式">
+          <button id="modeStoreBtn" class="mode-btn" data-mode="store">商店直购 ($2.49)</button>
+          <button id="modeStnBtn" class="mode-btn active" data-mode="stn">STN 换钥匙</button>
+        </div>
+        <label class="setting-chip" title="普通曼恩钥匙精炼汇率 (2026-12 STN 约 83 ref)">
+          1 Key = <input id="cfgKeyRef" type="number" step="0.5" min="1" value="83" /> ref
+        </label>
+        <label class="setting-chip" title="普通曼恩钥匙人民币参考价">
+          ¥ <input id="cfgKeyCny" type="number" step="0.1" min="0.1" value="11.5" />
+        </label>
+        <label class="setting-chip" title="普通曼恩钥匙美元参考价 (用于折算曼恩商店 $2.49 钥匙)">
+          $ <input id="cfgKeyUsd" type="number" step="0.01" min="0.1" value="1.67" />
+        </label>
+        <label class="setting-chip" title="勾选=2026圣诞限时特效池 (至2027-01-07)；取消=各箱原版特效池">
+          <input id="cfgSmissmas" type="checkbox" checked /> 2026 圣诞池
+        </label>
+        <label class="setting-chip" title="开启后从 TF2 Wiki 加载物品缩略图，加载失败或关闭时自动回退为纯文字卡片">
+          <input id="cfgShowImages" type="checkbox" checked /> Wiki 图标
+        </label>
+        <label class="setting-chip">
+          <input id="cfgSkipAnim" type="checkbox" /> 跳过动画
+        </label>
+        <label class="setting-chip">
+          <input id="cfgSound" type="checkbox" checked /> 音效
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Case Selector -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>1. 选择箱子（11 款完整收录 · 含 2026 夏季战绘箱 #152 &amp; 光剑箱 #97 · 共 178 件基础产出）</span>
+        <span id="costModeSummary" style="font-size:11px;color:var(--muted);font-weight:400;">—</span>
+      </div>
+      <div id="caseGrid" class="case-grid"></div>
+    </section>
+
+    <!-- 2. Unbox Stage -->
+    <section class="panel">
+      <div class="stage-header">
+        <div class="stage-left">
+          <div id="stageCaseThumb"></div>
+          <div class="stage-case-info">
+            <h2 id="activeCaseTitle">—</h2>
+            <p id="activeCaseDesc">—</p>
+            <div id="costStrip" class="cost-strip"></div>
+          </div>
+        </div>
+        <div id="activeCaseLinks" class="result-links"></div>
+      </div>
+
+      <div class="roulette-wrap" id="rouletteWrap">
+        <div class="roulette-needle"></div>
+        <div class="roulette-track" id="rouletteTrack"></div>
+      </div>
+
+      <div class="controls-row">
+        <div class="btn-group">
+          <button id="btnOpen1" class="btn-primary">开 1 个箱子</button>
+          <button id="btnOpen10" class="btn-ten">连开 10 个</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);" id="probHint">
+          雇佣兵 80% / 特种兵 16% / 刺客 3.2% / 精英 0.8% · 奇异 10% · 稀有 0.66% · 通用额外掉落 ~29.2%
+        </div>
+      </div>
+
+      <div id="resultBanner" class="result-banner">
+        <div class="result-top">
+          <div class="result-left">
+            <div id="resThumbWrap"></div>
+            <div class="result-main">
+              <div id="resName" class="result-name"></div>
+              <div id="resEnSub" class="result-en-sub"></div>
+              <div id="resDesc" class="result-desc"></div>
+              <div id="resMeta" class="result-meta"></div>
+            </div>
+          </div>
+          <div id="resLinks" class="result-links"></div>
+        </div>
+        <div id="resBonusBox" class="bonus-strip" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- 3. Stats -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>模拟账本与统计（所有数值随右上角汇率实时重算）</span>
+        <button id="btnReset" class="btn-danger">清空记录</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">累计开箱</div>
+          <div class="stat-value" id="stCount">0</div>
+          <div class="stat-sub" id="stExtraSummary">稀有: 0 · 奇异: 0 · 额外掉落: 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">累计成本 (空箱 + 专属钥匙)</div>
+          <div class="stat-value" id="stCost">0.00 ref</div>
+          <div class="stat-sub" id="stCostAlt">0.00 Key / ¥0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">产出总估价 (含额外掉落)</div>
+          <div class="stat-value" id="stValue">0.00 ref</div>
+          <div class="stat-sub" id="stValueAlt">0.00 Key / ¥0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">净盈亏 &amp; 回报率</div>
+          <div class="stat-value" id="stProfit">0.00 ref</div>
+          <div class="stat-sub" id="stRoi">ROI: —</div>
+        </div>
+      </div>
+      <div class="grade-pills" id="gradePills"></div>
+    </section>
+
+    <!-- 4. Tabs -->
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="inventory">开箱记录 / 背包</button>
+        <button class="tab-btn" data-tab="contents">当前箱子全部饰品 (中英双语 &amp; 改价)</button>
+        <button class="tab-btn" data-tab="pools">当前特效池 &amp; 额外掉落表 (双语)</button>
+      </div>
+
+      <!-- Inventory -->
+      <div id="tab-inventory" class="tab-pane active">
+        <div class="filter-row">
+          <label>筛选:
+            <select id="invFilter">
+              <option value="all">全部记录</option>
+              <option value="unusual">仅稀有 (Unusual)</option>
+              <option value="strange">仅奇异 (Strange)</option>
+              <option value="bonus">仅含额外掉落 (Bonus)</option>
+              <option value="high">高价值 (单次总产 ≥ 1 Key)</option>
+            </select>
+          </label>
+          <label>排序:
+            <select id="invSort">
+              <option value="newest">最新开出</option>
+              <option value="value">总产值从高到低</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>主物品 &amp; 额外掉落 (中英双语说明)</th>
+                <th>来源箱子</th>
+                <th>分级 / 磨损</th>
+                <th>总产值 (主+额外)</th>
+                <th>实时查价</th>
+              </tr>
+            </thead>
+            <tbody id="invBody"></tbody>
+          </table>
+          <div id="invEmpty" class="inv-empty">还没有开过箱子，点上面「开 1 个箱子」或「连开 10 个」体验真实成本与掉率！</div>
+        </div>
+      </div>
+
+      <!-- Contents -->
+      <div id="tab-contents" class="tab-pane">
+        <div class="note-box">
+          <strong>动态汇率与双语说明：</strong>
+          所有按 Key 计价的大奖、空箱与专属钥匙均采用 <code>{ Key, ref }</code> 动态公式存储，调整顶部 <code>1 Key = ? ref</code> 时会自动换算。
+          每件产出物均附带中文译名、英文官方原名及双语定位说明；标 <span class="src-badge src-stn">STN</span> 为核实参考价（部分战绘开出崭新/略磨时自动套用 STN 分档实价），标 <span class="src-badge src-est">估算</span> 为默认占位价，可直接改价。
+          <button id="btnResetPrices" class="btn-small" style="margin-left:8px;">还原全部自定义价格</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>分级</th>
+                <th>饰品 / 武器 / 战绘 (中英双语)</th>
+                <th>基础参考价 (可编辑 ref)</th>
+                <th>折合 Key / ¥</th>
+                <th>来源</th>
+                <th>直达查价</th>
+              </tr>
+            </thead>
+            <tbody id="contentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pools & Bonuses -->
+      <div id="tab-pools" class="tab-pane">
+        <div id="poolsContainer" class="pool-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    仅供娱乐与概率体验，不涉及真实交易或充值。全部饰品名单、中英双语译名、缩略图、额外掉落与特效池参考 Official TF2 Wiki 与社区统计；价格参考 2026 年 12 月 STN.Trading / Backpack.tf，实际成交请点击直达链接确认。
+  </footer>
+
+  <script>
+    // ===== 工具：动态价格结构 =====
+    const P = (k = 0, r = 0) => ({ k, r });
+    const STORE_KEY_USD = 2.49;
+
+    const GRADE_INFO = {
+      mercenary: { label: '雇佣兵级', en: 'Mercenary Grade', color: '#4b69ff', weight: 80.0 },
+      commando:  { label: '特种兵级', en: 'Commando Grade',  color: '#8847ff', weight: 16.0 },
+      assassin:  { label: '刺客级',   en: 'Assassin Grade',  color: '#d32ce6', weight: 3.2 },
+      elite:     { label: '精英级',   en: 'Elite Grade',     color: '#eb4b4b', weight: 0.8 }
+    };
+
+    const UNUSUAL_CHANCE = 0.0066;
+    const STRANGE_CHANCE = 0.10;
+    const EXCL_BONUS_CHANCE = 0.10;
+
+    // ===== 全部 90 款特效中英双语对照表 =====
+    const EFFECT_ZH = {
+      // 2026 圣诞 (7)
+      'Celestial Dial': '天体日晷',
+      'Celestial Gyre': '星穹涡旋',
+      'Celestial Aegis': '星界神盾',
+      'Company Gift': '公司礼赠',
+      'Blessed Snowflakes': '赐福雪花',
+      'Fimbulwinter': '芬布尔之冬',
+      'Gilded Snowflakes': '鎏金雪花',
+
+      // 经典 1~3 期 (29)
+      'Green Confetti': '绿色彩纸',
+      'Purple Confetti': '紫色彩纸',
+      'Haunted Ghosts': '鬼魂缭绕',
+      'Green Energy': '绿色能量',
+      'Purple Energy': '紫色能量',
+      'Circling TF Logo': '环绕 TF 标志',
+      'Massed Flies': '苍蝇聚集',
+      'Burning Flames': '烈焰燃烧',
+      'Scorching Flames': '灼热绿焰',
+      'Searing Plasma': '炽热等离子',
+      'Vivid Plasma': '绚丽等离子',
+      'Sunbeams': '太阳光芒',
+      'Circling Peace Sign': '环绕和平徽章',
+      'Circling Heart': '环绕爱心',
+      'Stormy Storm': '雷暴乌云',
+      'Blizzardy Storm': '暴风雪云',
+      "Nuts n' Bolts": '螺母螺栓',
+      'Orbiting Planets': '环绕行星',
+      'Orbiting Fire': '环绕火焰',
+      'Bubbling': '气泡升腾',
+      'Smoking': '黑烟缭绕',
+      'Steaming': '蒸汽升腾',
+      'Kill-a-Watt': '千瓦绿电',
+      'Terror-Watt': '惊恐紫电',
+      'Cloud 9': '九霄爱心云',
+      'Dead Presidents': '总统之殇',
+      'Aces High': '头牌高悬',
+      'Miami Nights': '迈阿密之夜',
+      'Disco Beat Down': '迪斯科节拍',
+
+      // 尖叫要塞 2015 (7)
+      'Ancient Eldritch': '远古异星',
+      'Death by Disco': '迪斯科亡灵',
+      'Eldritch Flame': '幽冥异火',
+      'Ether Trail': '以太尾迹',
+      "It's a Mystery to Everyone": '众生之谜',
+      "It's a Puzzle to Me": '迷惑拼图',
+      'Nether Trail': '冥界尾迹',
+
+      // 尖叫要塞 2018 (11)
+      'Brain Drain': '脑力汲取',
+      'Open Mind': '思维洞开',
+      'Head of Steam': '怒气冲冠',
+      'Galactic Gateway': '星际传送门',
+      'The Eldritch Opening': '异界裂隙',
+      'The Dark Doorway': '黑暗之门',
+      'Ring of Fire': '火焰之环',
+      'Vicious Circle': '恶性循环',
+      'White Lightning': '苍白闪电',
+      'Omniscient Orb': '全知之球',
+      'Clairvoyance': '天眼洞察',
+
+      // 2020 夏季 (9)
+      'Verdatica': '翠绿光环',
+      'Aromatica': '芬芳光环',
+      'Chromatica': '绚彩光环',
+      'Prismatica': '棱镜光环',
+      'Bee Swarm': '蜂群环绕',
+      'Frisky Fireflies': '灵动萤火',
+      'Smoldering Spirits': '阴燃幽灵',
+      'Wandering Wisps': '游荡鬼火',
+      'Kaleidoscope': '万花筒',
+
+      // 尖叫要塞 2021 (15)
+      'Tempered Thorns': '淬火荆棘',
+      'Devilish Diablo': '恶魔暗黑',
+      'Severed Serration': '断齿锯刃',
+      'Shrieking Shades': '尖啸鬼影',
+      'Restless Wraiths': '躁动幽魂',
+      'Infernal Wraith': '炼狱幽灵',
+      'Phantom Crown': '幻影王冠',
+      'Ancient Specter': '远古幽灵',
+      'Viridescent Peeper': '翠绿窥视者',
+      'Eyes of Molten': '熔岩之眼',
+      'Ominous Stare': '不祥凝视',
+      'Pumpkin Moon': '南瓜之月',
+      'Frantic Spooker': '狂乱幽灵',
+      'Frightened Poltergeist': '受惊喧闹鬼',
+      'Energetic Haunter': '躁动厉鬼',
+
+      // 外星入侵 2015 (9)
+      'Abduction': '外星绑架',
+      'Atomic': '原子核',
+      'Subatomic': '亚原子',
+      'Electric Hat Protector': '电弧护盾',
+      'Magnetic Hat Protector': '磁场护盾',
+      'Voltaic Hat Protector': '伏特护盾',
+      'Galactic Codex': '星系法典',
+      'Ancient Codex': '远古法典',
+      'Nebula': '星云',
+
+      // 战绘特效 (3)
+      'Hot': '炽热火焰',
+      'Isotope': '放射性同位素',
+      'Cool': '极寒冰霜'
+    };
+
+    function formatEffectBi(fx) {
+      if (!fx) return '';
+      const zh = EFFECT_ZH[fx];
+      return zh ? `${zh} (${fx})` : fx;
+    }
+
+    // ===== TF2 Wiki 缩略图解析与缓存系统 =====
+    const WIKI_FILE_OVERRIDES = {
+      'Beanie The All-Gnawing': ['Backpack_Beanie_the_All-Gnawing.png', 'Item_icon_Beanie_the_All-Gnawing.png'],
+      'Melody Of Misery': ['Backpack_Melody_of_Misery.png', 'Item_icon_Melody_of_Misery.png'],
+      'Head Of Defense': ['Backpack_Head_of_Defense.png', 'Item_icon_Head_of_Defense.png'],
+      'The Scariest Mask EVER': ['Backpack_Scariest_Mask_EVER.png', 'Backpack_The_Scariest_Mask_EVER.png'],
+      'The Hook, Line, and Thinker': ['Backpack_Hook,_Line,_and_Thinker.png', 'Backpack_The_Hook,_Line,_and_Thinker.png'],
+      'Defragmenting Hard Hat 17%': ['Backpack_Defragmenting_Hard_Hat_17%.png', 'Item_icon_Defragmenting_Hard_Hat_17%.png'],
+      'The C.A.P.P.E.R': ['Backpack_C.A.P.P.E.R.png', 'Item_icon_C.A.P.P.E.R.png'],
+      'Batsaber': ['Backpack_Batsaber.png', 'Item_icon_Batsaber.png'],
+      'Taunt: Burstchester': ['Backpack_Taunt_Burstchester.png', 'Backpack_Burstchester.png', 'Item_icon_Burstchester.png'],
+      'Festivizer': ['Backpack_Festivizer.png', 'Item_icon_Festivizer.png'],
+      'Tour of Duty Ticket': ['Backpack_Tour_of_Duty_Ticket.png'],
+      'Strange Count Transfer Tool': ['Backpack_Strange_Count_Transfer_Tool.png'],
+      'Name Tag': ['Backpack_Name_Tag.png'],
+      'Description Tag': ['Backpack_Description_Tag.png'],
+      'Backpack Expander': ['Backpack_Backpack_Expander.png'],
+      'Gift Wrap': ['Backpack_Gift_Wrap.png'],
+      'Dueling Mini-Game': ['Backpack_Dueling_Mini-Game.png'],
+      'Giftapult': ['Backpack_Giftapult.png'],
+      'Decal Tool': ['Backpack_Decal_Tool.png']
+    };
+
+    const wikiImgCache = new Map();
+    const wikiImgInflight = new Map();
+
+    function wikiFileUrl(filename, width = 160) {
+      const safe = filename.replace(/ /g, '_');
+      return `https://wiki.teamfortress.com/wiki/Special:FilePath/${encodeURIComponent(safe)}?width=${width}`;
+    }
+
+    function getWikiCandidates(name, kind = 'item') {
+      const list = [];
+      const pushUnique = (f) => { if (f && !list.includes(f)) list.push(f); };
+
+      if (WIKI_FILE_OVERRIDES[name]) {
+        WIKI_FILE_OVERRIDES[name].forEach(pushUnique);
+      }
+
+      if (kind === 'unusualifier' || name.startsWith('Unusualifier')) {
+        pushUnique('Backpack_Unusualifier.png');
+        pushUnique('Item_icon_Unusualifier.png');
+        return list;
+      }
+
+      if (name.startsWith('Strange Part:')) {
+        const part = name.replace(/^Strange Part:\s*/, '').trim().replace(/ /g, '_');
+        pushUnique(`Backpack_Strange_Part_${part}.png`);
+        pushUnique('Backpack_Strange_Part.png');
+        pushUnique('Item_icon_Strange_Part.png');
+        return list;
+      }
+
+      const fullU = name.replace(/ /g, '_');
+      const noThe = name.replace(/^The\s+/i, '');
+      const noTheU = noThe.replace(/ /g, '_');
+
+      if (kind === 'case') {
+        pushUnique(`Backpack_${fullU}.png`);
+        pushUnique(`Item_icon_${fullU}.png`);
+        return list;
+      }
+
+      if (kind === 'warpaint' || name.endsWith(' War Paint')) {
+        const shortU = name.replace(/\s+War Paint$/, '').replace(/ /g, '_');
+        pushUnique(`Backpack_${fullU}.png`);
+        pushUnique(`War_Paint_${shortU}.png`);
+        pushUnique(`${fullU}.png`);
+        pushUnique(`Item_icon_${fullU}.png`);
+        pushUnique(`Backpack_${shortU}.png`);
+        return list;
+      }
+
+      pushUnique(`Backpack_${noTheU}.png`);
+      if (noTheU !== fullU) pushUnique(`Backpack_${fullU}.png`);
+      pushUnique(`Item_icon_${noTheU}.png`);
+      if (noTheU !== fullU) pushUnique(`Item_icon_${fullU}.png`);
+      return list;
+    }
+
+    function probeImageUrl(url, timeoutMs = 6000) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        let done = false;
+        const finish = (ok) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          img.onload = null;
+          img.onerror = null;
+          resolve(ok ? url : null);
+        };
+        const timer = setTimeout(() => finish(false), timeoutMs);
+        img.referrerPolicy = 'no-referrer';
+        img.onload = () => finish(img.naturalWidth > 0);
+        img.onerror = () => finish(false);
+        img.src = url;
+      });
+    }
+
+    function resolveWikiImage(name, kind = 'item', width = 160) {
+      const cacheKey = `${kind}|${name}`;
+      if (wikiImgCache.has(cacheKey)) {
+        const cached = wikiImgCache.get(cacheKey);
+        return Promise.resolve(cached === 'FAIL' ? null : cached);
+      }
+      if (wikiImgInflight.has(cacheKey)) return wikiImgInflight.get(cacheKey);
+
+      const candidates = getWikiCandidates(name, kind);
+      const task = (async () => {
+        for (const file of candidates) {
+          const url = wikiFileUrl(file, width);
+          const ok = await probeImageUrl(url, 6000);
+          if (ok) {
+            wikiImgCache.set(cacheKey, ok);
+            wikiImgInflight.delete(cacheKey);
+            return ok;
+          }
+        }
+        wikiImgCache.set(cacheKey, 'FAIL');
+        wikiImgInflight.delete(cacheKey);
+        return null;
+      })();
+
+      wikiImgInflight.set(cacheKey, task);
+      return task;
+    }
+
+    function getFallbackInitials(name, kind = 'item') {
+      if (kind === 'case') {
+        const m = name.match(/\d{4}/);
+        if (m) return m[0];
+        return name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+      }
+      const clean = name.replace(/^The\s+/i, '').replace(/^Taunt:\s*/i, '').replace(/\s+War Paint$/, '').replace(/^Strange Part:\s*/, 'SP ');
+      const words = clean.split(/[\s-]+/).filter(Boolean);
+      if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
+      return words.slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    }
+
+    function thumbMarkup(name, kind, sizeClass, accentColor = '', customFallback = '') {
+      const initials = customFallback || getFallbackInitials(name, kind);
+      const borderStyle = accentColor ? `style="border-color:${accentColor};"` : '';
+      const fallbackColor = accentColor ? `style="color:${accentColor};"` : '';
+      return `
+        <span class="wiki-thumb ${sizeClass}" data-wiki-name="${escHtml(name)}" data-wiki-kind="${escHtml(kind)}" ${borderStyle}>
+          <span class="thumb-fallback" ${fallbackColor}>${escHtml(initials)}</span>
+        </span>
+      `;
+    }
+
+    function applyFallbackState(el) {
+      el.classList.remove('is-loaded');
+      el.classList.add('is-fallback');
+      const rCard = el.closest('.r-card');
+      if (rCard) rCard.classList.add('card-text-mode');
+    }
+
+    function applyLoadedImage(el, url, altText) {
+      if (!el.isConnected) return;
+      let img = el.querySelector('img');
+      if (!img) {
+        img = document.createElement('img');
+        img.referrerPolicy = 'no-referrer';
+        img.decoding = 'async';
+        img.alt = altText;
+        el.insertBefore(img, el.firstChild);
+      }
+      img.onerror = () => applyFallbackState(el);
+      img.src = url;
+      el.classList.remove('is-fallback');
+      el.classList.add('is-loaded');
+      const rCard = el.closest('.r-card');
+      if (rCard) rCard.classList.remove('card-text-mode');
+    }
+
+    function hydrateWikiImages(rootEl) {
+      if (!rootEl) return;
+      const nodes = rootEl.querySelectorAll('.wiki-thumb[data-wiki-name]');
+      nodes.forEach(el => {
+        const name = el.dataset.wikiName;
+        const kind = el.dataset.wikiKind || 'item';
+
+        if (!state.showImages) {
+          applyFallbackState(el);
+          return;
+        }
+
+        const cacheKey = `${kind}|${name}`;
+        if (wikiImgCache.has(cacheKey)) {
+          const cached = wikiImgCache.get(cacheKey);
+          if (cached === 'FAIL') applyFallbackState(el);
+          else applyLoadedImage(el, cached, name);
+          return;
+        }
+
+        resolveWikiImage(name, kind).then(url => {
+          if (!el.isConnected || !state.showImages) return;
+          if (url) applyLoadedImage(el, url, name);
+          else applyFallbackState(el);
+        });
+      });
+    }
+
+    let prewarmToken = 0;
+    function prewarmCaseImages(caseObj) {
+      if (!state.showImages || !caseObj) return;
+      const token = ++prewarmToken;
+      const kind = caseObj.type === 'warpaint' ? 'warpaint' : 'item';
+      const queue = [
+        { name: caseObj.nameEn, kind: 'case' },
+        ...caseObj.items.map(i => ({ name: i.name, kind })),
+        ...(caseObj.exclusiveBonuses || []).map(b => ({ name: b.name, kind: 'item' }))
+      ].filter(x => !wikiImgCache.has(`${x.kind}|${x.name}`));
+
+      let idx = 0;
+      const runWorker = async () => {
+        while (idx < queue.length && token === prewarmToken && state.showImages) {
+          const job = queue[idx++];
+          await resolveWikiImage(job.name, job.kind);
+        }
+      };
+      for (let w = 0; w < 4; w++) runWorker();
+    }
+
+    // ===== 完整特效池 =====
+    const SMISSMAS_2026_EFFECTS = [
+      'Celestial Dial', 'Celestial Gyre', 'Celestial Aegis',
+      'Company Gift', 'Blessed Snowflakes', 'Fimbulwinter', 'Gilded Snowflakes'
+    ];
+
+    const CLASSIC_GEN123_EFFECTS = [
+      'Green Confetti', 'Purple Confetti', 'Haunted Ghosts', 'Green Energy', 'Purple Energy',
+      'Circling TF Logo', 'Massed Flies', 'Burning Flames', 'Scorching Flames',
+      'Searing Plasma', 'Vivid Plasma', 'Sunbeams', 'Circling Peace Sign', 'Circling Heart',
+      'Stormy Storm', 'Blizzardy Storm', "Nuts n' Bolts", 'Orbiting Planets',
+      'Orbiting Fire', 'Bubbling', 'Smoking', 'Steaming',
+      'Kill-a-Watt', 'Terror-Watt', 'Cloud 9', 'Dead Presidents', 'Aces High',
+      'Miami Nights', 'Disco Beat Down'
+    ];
+
+    const SF_2015_EFFECTS = [
+      'Ancient Eldritch', 'Death by Disco', 'Eldritch Flame', 'Ether Trail',
+      "It's a Mystery to Everyone", "It's a Puzzle to Me", 'Nether Trail'
+    ];
+
+    const SF_2018_EFFECTS = [
+      'Brain Drain', 'Open Mind', 'Head of Steam', 'Galactic Gateway',
+      'The Eldritch Opening', 'The Dark Doorway', 'Ring of Fire',
+      'Vicious Circle', 'White Lightning', 'Omniscient Orb', 'Clairvoyance'
+    ];
+
+    const SUMMER_2020_EFFECTS = [
+      'Verdatica', 'Aromatica', 'Chromatica', 'Prismatica',
+      'Bee Swarm', 'Frisky Fireflies', 'Smoldering Spirits',
+      'Wandering Wisps', 'Kaleidoscope'
+    ];
+
+    const SF_2021_EFFECTS = [
+      'Tempered Thorns', 'Devilish Diablo', 'Severed Serration', 'Shrieking Shades',
+      'Restless Wraiths', 'Infernal Wraith', 'Phantom Crown', 'Ancient Specter',
+      'Viridescent Peeper', 'Eyes of Molten', 'Ominous Stare', 'Pumpkin Moon',
+      'Frantic Spooker', 'Frightened Poltergeist', 'Energetic Haunter'
+    ];
+
+    const INVASION_2015_EFFECTS = [
+      'Nebula', 'Abduction', 'Atomic', 'Subatomic',
+      'Electric Hat Protector', 'Magnetic Hat Protector', 'Voltaic Hat Protector',
+      'Galactic Codex', 'Ancient Codex'
+    ];
+
+    const WARPAINT_EFFECTS = ['Hot', 'Isotope', 'Cool'];
+
+    const EFFECT_TIER_MULT = {
+      'Nebula': 3.2, 'Burning Flames': 2.6, 'Scorching Flames': 2.3, 'Sunbeams': 2.2,
+      'Purple Energy': 1.8, 'Green Energy': 1.7, 'Haunted Ghosts': 1.6,
+      'Death by Disco': 1.9, 'Ether Trail': 1.8, 'Nether Trail': 1.5, 'Eldritch Flame': 1.5,
+      'Galactic Codex': 1.55, 'Ancient Codex': 1.45, 'Atomic': 1.35, 'Abduction': 1.4,
+      'Cloud 9': 1.35, 'Disco Beat Down': 1.3, 'Miami Nights': 1.15,
+      'Galactic Gateway': 1.45, 'The Eldritch Opening': 1.35, 'The Dark Doorway': 1.3,
+      'Chromatica': 1.5, 'Prismatica': 1.4, 'Kaleidoscope': 1.25,
+      'Tempered Thorns': 1.35, 'Devilish Diablo': 1.3, 'Pumpkin Moon': 1.45,
+      "Nuts n' Bolts": 0.55, 'Massed Flies': 0.65, 'Bubbling': 0.7, 'Steaming': 0.72, 'Smoking': 0.72
+    };
+
+    const WEARS = [
+      { name: 'Factory New',    zh: '崭新出厂', mult: 3.0,  weight: 10 },
+      { name: 'Minimal Wear',   zh: '略有磨损', mult: 1.65, weight: 20 },
+      { name: 'Field-Tested',   zh: '久经沙场', mult: 1.0,  weight: 40 },
+      { name: 'Well-Worn',      zh: '破损不堪', mult: 0.65, weight: 20 },
+      { name: 'Battle Scarred', zh: '战痕累累', mult: 0.45, weight: 10 }
+    ];
+
+    // ===== 通用全局额外掉落池（双语）=====
+    const PAINT_CANS = [
+      { name: 'A Distinctive Lack of Hue', zh: '纯粹漆黑油漆罐', desc: '纯黑热门饰品油漆 · Pure black paint can', price: P(2, 60) },
+      { name: 'An Extraordinary Abundance of Tinge', zh: '极致纯白油漆罐', desc: '纯白热门饰品油漆 · Pure white paint can', price: P(2, 20) },
+      { name: 'Team Spirit', zh: '阵营之魂油漆罐', desc: '红蓝双阵营色油漆 · Team-colored red/blue paint', price: P(1, 20) },
+      { name: 'Pink as Hell', zh: '地狱粉红油漆罐', desc: '高饱和亮粉油漆 · Bright neon pink paint', price: P(1, 35) },
+      { name: 'The Bitter Taste of Defeat and Lime', zh: '失败青柠油漆罐', desc: '经典荧光绿油漆 · Classic neon lime paint', price: P(1, 45) },
+      { name: 'Australium Gold', zh: '澳元素金油漆罐', desc: '亮金色饰品油漆 · Bright golden paint', price: P(0, 65) },
+      { name: 'After Eight', zh: '午夜深黑油漆罐', desc: '深炭黑色油漆 · Dark charcoal black paint', price: P(0, 48) },
+      { name: 'A Deep Commitment to Purple', zh: '深邃紫罗兰油漆罐', desc: '深紫色饰品油漆 · Deep purple paint', price: P(0, 38) },
+      { name: 'Mann Co. Orange', zh: '曼恩公司橙油漆罐', desc: '经典亮橙色油漆 · Classic bright orange paint', price: P(0, 26) },
+      { name: 'Aged Moustache Grey', zh: '苍老胡须灰油漆罐', desc: '浅灰色饰品油漆 · Light grey paint', price: P(0, 22) },
+      { name: 'Indubitably Green', zh: '毋庸置疑绿油漆罐', desc: '复古橄榄绿油漆 · Vintage green paint', price: P(0, 14) },
+      { name: 'Muskelmannbraun', zh: '壮汉棕油漆罐', desc: '柔和浅棕色油漆 · Soft brown paint', price: P(0, 9) }
+    ];
+
+    const STRANGE_PARTS = [
+      { name: 'Strange Part: Damage Dealt', zh: '奇异部件：造成伤害', desc: '记录奇异武器累计伤害 · Tracks total damage dealt', price: P(4, 20) },
+      { name: 'Strange Part: Critical Kills', zh: '奇异部件：暴击击杀', desc: '记录暴击击杀数 · Tracks critical hit kills', price: P(3, 40) },
+      { name: 'Strange Part: Headshot Kills', zh: '奇异部件：爆头击杀', desc: '记录爆头击杀数 · Tracks headshot kills', price: P(2, 50) },
+      { name: 'Strange Part: Dominations', zh: '奇异部件：压制次数', desc: '记录压制敌人次数 · Tracks enemy dominations', price: P(1, 55) },
+      { name: 'Strange Part: Airborne Enemies Killed', zh: '奇异部件：空中击杀', desc: '记录击杀空中敌人次数 · Tracks airborne kills', price: P(1, 10) },
+      { name: 'Strange Part: Scouts Killed', zh: '奇异部件：击杀侦察兵', desc: '记录击杀侦察兵数量 · Tracks Scouts killed', price: P(0, 62) },
+      { name: 'Strange Part: Soldiers Killed', zh: '奇异部件：击杀士兵', desc: '记录击杀士兵数量 · Tracks Soldiers killed', price: P(0, 58) },
+      { name: 'Strange Part: Cloaked Spies Killed', zh: '奇异部件：击杀隐身间谍', desc: '记录反隐击杀间谍数 · Tracks cloaked Spies killed', price: P(0, 42) },
+      { name: 'Strange Part: Buildings Destroyed', zh: '奇异部件：摧毁建筑', desc: '记录摧毁工程师建筑数 · Tracks buildings destroyed', price: P(0, 25) }
+    ];
+
+    const UNUSUALIFIER_TAUNTS = [
+      { name: 'Unusualifier (Taunt: Kazotsky Kick)', search: 'Unusual Kazotsky Kick Unusualifier', zh: '嘲讽稀有化工具：哥萨克踢腿舞', desc: '为哥萨克踢腿舞赋予随机稀有特效 · Applies Unusual effect to Kazotsky Kick', price: P(9, 40) },
+      { name: 'Unusualifier (Taunt: Schadenfreude)', search: 'Unusual Schadenfreude Unusualifier', zh: '嘲讽稀有化工具：幸灾乐祸大笑', desc: '为幸灾乐祸嘲讽赋予随机稀有特效 · Applies Unusual effect to Schadenfreude', price: P(14, 0) },
+      { name: 'Unusualifier (Taunt: Conga)', search: 'Unusual Conga Unusualifier', zh: '嘲讽稀有化工具：康加舞', desc: '为康加舞赋予随机稀有特效 · Applies Unusual effect to Conga', price: P(6, 50) },
+      { name: 'Unusualifier (Taunt: Mannrobics)', search: 'Unusual Mannrobics Unusualifier', zh: '嘲讽稀有化工具：曼恩健美操', desc: '为曼恩健美操赋予随机稀有特效 · Applies Unusual effect to Mannrobics', price: P(5, 40) },
+      { name: 'Unusualifier (Taunt: Rancho Relaxo)', search: 'Unusual Rancho Relaxo Unusualifier', zh: '嘲讽稀有化工具：休闲躺椅', desc: '为工程师躺椅嘲讽赋予稀有特效 · Applies Unusual effect to Rancho Relaxo', price: P(4, 20) },
+      { name: 'Unusualifier (Taunt: Victory Lap)', search: 'Unusual Victory Lap Unusualifier', zh: '嘲讽稀有化工具：碰碰车绕场', desc: '为碰碰车嘲讽赋予稀有特效 · Applies Unusual effect to Victory Lap', price: P(3, 60) },
+      { name: 'Unusualifier (Taunt: Box Trot)', search: 'Unusual Box Trot Unusualifier', zh: '嘲讽稀有化工具：纸箱潜行', desc: '为间谍纸箱嘲讽赋予稀有特效 · Applies Unusual effect to Box Trot', price: P(2, 10) },
+      { name: 'Unusualifier (Taunt: Square Dance)', search: 'Unusual Square Dance Unusualifier', zh: '嘲讽稀有化工具：双人方块舞', desc: '为双人方块舞赋予稀有特效 · Applies Unusual effect to Square Dance', price: P(2, 40) },
+      { name: 'Unusualifier (Taunt: Fresh Brewed Victory)', search: 'Unusual Fresh Brewed Victory Unusualifier', zh: '嘲讽稀有化工具：胜利咖啡', desc: '为士兵咖啡嘲讽赋予稀有特效 · Applies Unusual effect to Fresh Brewed Victory', price: P(1, 35) },
+      { name: 'Unusualifier (Taunt: The Carlton)', search: 'Unusual The Carlton Unusualifier', zh: '嘲讽稀有化工具：卡尔顿舞', desc: '为侦察兵卡尔顿舞赋予稀有特效 · Applies Unusual effect to The Carlton', price: P(1, 60) }
+    ];
+
+    const GLOBAL_BONUS_TABLE = [
+      { id: 'mvm_ticket',   label: 'MvM 执勤门票 · Tour of Duty Ticket',             chance: 0.0681, getDrop: () => ({ name: 'Tour of Duty Ticket', zh: 'MvM 执勤门票', desc: '曼恩对战机器付费任务门票 · Mann vs. Machine Mann Up ticket', price: P(0, 37), src: 'est', kind: 'global' }) },
+      { id: 'paint',        label: '随机油漆罐 · Random Paint Can',                   chance: 0.0498, getDrop: () => { const x = PAINT_CANS[Math.floor(Math.random() * PAINT_CANS.length)]; return { name: x.name, zh: x.zh, desc: x.desc, price: x.price, src: 'est', kind: 'global' }; } },
+      { id: 'transfer',     label: '奇异计数转移工具 · Strange Count Transfer Tool',   chance: 0.0346, getDrop: () => ({ name: 'Strange Count Transfer Tool', zh: '奇异计数转移工具', desc: '在同款奇异物品间转移计数 · Transfers Strange counts between matching items', price: P(0, 2.2), src: 'est', kind: 'global' }) },
+      { id: 'tags',         label: '名称 / 描述标签 · Name / Description Tag',        chance: 0.0290, getDrop: () => Math.random() < 0.5 ? ({ name: 'Name Tag', zh: '名称标签', desc: '自定义任意物品名称 · Renames any TF2 item', price: P(0, 15), src: 'est', kind: 'global' }) : ({ name: 'Description Tag', zh: '描述标签', desc: '自定义任意物品描述 · Edits item description', price: P(0, 5.5), src: 'est', kind: 'global' }) },
+      { id: 'expander',     label: '背包扩充器 · Backpack Expander',                  chance: 0.0244, getDrop: () => ({ name: 'Backpack Expander', zh: '背包扩充器', desc: '永久增加 100 格背包空间 · Adds 100 backpack slots', price: P(0, 34), src: 'est', kind: 'global' }) },
+      { id: 'spart',        label: '随机奇异部件 · Random Strange Part',              chance: 0.0228, getDrop: () => { const x = STRANGE_PARTS[Math.floor(Math.random() * STRANGE_PARTS.length)]; return { name: x.name, zh: x.zh, desc: x.desc, price: x.price, src: 'est', kind: 'global' }; } },
+      { id: 'unusualifier', label: '★ 嘲讽稀有化工具 · Taunt Unusualifier',           chance: 0.0186, getDrop: () => { const x = UNUSUALIFIER_TAUNTS[Math.floor(Math.random() * UNUSUALIFIER_TAUNTS.length)]; return { name: x.name, searchName: x.search, zh: x.zh, desc: x.desc, price: x.price, src: 'est', kind: 'unusualifier' }; } },
+      { id: 'giftwrap',     label: '礼品包装纸 · Gift Wrap',                          chance: 0.0160, getDrop: () => ({ name: 'Gift Wrap', zh: '礼品包装纸', desc: '打包物品以赠送给其他玩家 · Wraps an item as a tradable gift', price: P(0, 27), src: 'est', kind: 'global' }) },
+      { id: 'duel',         label: '决斗小游戏 · Dueling Mini-Game',                  chance: 0.0144, getDrop: () => ({ name: 'Dueling Mini-Game', zh: '决斗小游戏', desc: '向对手发起 5 次单局决斗挑战 · 5-use in-game duel challenge', price: P(0, 2.8), src: 'est', kind: 'global' }) },
+      { id: 'giftapult',    label: '礼物弹射器 · Giftapult',                          chance: 0.0131, getDrop: () => ({ name: 'Giftapult', zh: '礼物弹射器', desc: '随机将包装礼物送给在线玩家 · Sends a wrapped item to a random player', price: P(0, 0.5), src: 'est', kind: 'global' }) },
+      { id: 'decal',        label: '贴图工具 · Decal Tool',                           chance: 0.0060, getDrop: () => ({ name: 'Decal Tool', zh: '贴图工具', desc: '为徽章/告示牌贴上自定义图片 · Applies custom image to decal items', price: P(0, 8.5), src: 'est', kind: 'global' }) }
+    ];
+
+    // ===== 11 个完整箱子数据库（全部含中英双语 zh + desc）=====
+    const CASES = [
+      {
+        id: 'summer_2026_wp',
+        series: 152,
+        nameZh: '2026 夏季战绘箱 (战队联盟)',
+        nameEn: 'Summer 2026 War Paint Case',
+        keyNameEn: 'Summer 2026 War Paint Key',
+        type: 'warpaint',
+        tagText: '2026 热门战绘',
+        tagClass: 'hot',
+        casePrice: P(0, 0.28),
+        casePriceSrc: 'stn',
+        stnKeyPrice: P(1, 15.11),
+        stnKeySrc: 'stn',
+        nativeEffectLabel: '战绘特效 (炽热/同位素/极寒)',
+        effects: WARPAINT_EFFECTS,
+        rosterNote: '完整 10/10 款 · 精英级头奖「战队联盟 Team Union」(崭新 STN ~12K 31r) · 空箱仅 0.28 ref',
+        exclusiveBonusLabel: null,
+        exclusiveBonuses: [],
+        items: [
+          // Elite (1)
+          {
+            name: 'Team Union War Paint', zh: '战队联盟 战绘',
+            desc: '红蓝双阵营工业徽章质感涂装（本箱唯一精英大奖）· RED/BLU team union emblem War Paint',
+            grade: 'elite', price: P(3, 38.55), src: 'stn',
+            wearPrices: { 'Factory New': P(12, 31.33), 'Field-Tested': P(3, 38.55) },
+            strangeMult: 3.6, unusualBaseKeys: 85, canUnusual: true,
+            note: 'STN 久经 ~3K 38.55r / 崭新 ~12K 31.33r'
+          },
+          // Assassin (2)
+          {
+            name: 'Storage War War Paint', zh: '后勤战争 战绘',
+            desc: '曼恩仓库集装箱与军需编号涂装 · Cargo crate & supply logistics War Paint',
+            grade: 'assassin', price: P(0, 22.0), src: 'stn',
+            strangeMult: 4.0, unusualBaseKeys: 34, canUnusual: true,
+            note: 'STN 参考 ~22 ref'
+          },
+          {
+            name: 'Taxi Cabbed War Paint', zh: '出租的士 战绘',
+            desc: '经典美式黄黑棋盘格出租车涂装 · Classic yellow-and-checker taxi cab War Paint',
+            grade: 'assassin', price: P(0, 8.44), src: 'stn',
+            wearPrices: { 'Factory New': P(3, 9.88), 'Minimal Wear': P(0, 28.77), 'Field-Tested': P(0, 8.44) },
+            strangeMult: 4.2, unusualBaseKeys: 32, canUnusual: true,
+            note: 'STN 久经 8.44r / 略磨 28.77r / 崭新 3K 9.88r'
+          },
+          // Commando (3)
+          {
+            name: 'Sandwich Diner War Paint', zh: '三明治吃货 战绘',
+            desc: '复古美式餐厅三明治棋盘格涂装 · Retro American Sandvich diner War Paint',
+            grade: 'commando', price: P(0, 4.88), src: 'stn',
+            wearPrices: { 'Factory New': P(5, 72.77), 'Field-Tested': P(0, 4.88) },
+            strangeMult: 4.5, unusualBaseKeys: 28, canUnusual: true,
+            note: 'STN 久经 4.88r / 崭新 ~5K 72.77r（崭新溢价极高）'
+          },
+          {
+            name: 'Krak-coated War Paint', zh: '海怪缠身 战绘',
+            desc: '深海触手与航海木纹涂装 · Deep-sea Kraken tentacles War Paint',
+            grade: 'commando', price: P(0, 15.33), src: 'stn',
+            strangeMult: 4.0, unusualBaseKeys: 26, canUnusual: true,
+            note: 'STN 参考 ~15.33 ref'
+          },
+          {
+            name: "Die'n Dasher War Paint", zh: '绝命快餐 战绘',
+            desc: '复古快餐店红白条纹包装涂装 · Retro fast-food diner stripe War Paint',
+            grade: 'commando', price: P(0, 3.66), src: 'stn',
+            wearPrices: { 'Minimal Wear': P(0, 8.88), 'Field-Tested': P(0, 3.66) },
+            strangeMult: 4.2, unusualBaseKeys: 22, canUnusual: true,
+            note: 'STN 久经 3.66r / 略磨 8.88r'
+          },
+          // Mercenary (4)
+          {
+            name: 'Army Guns War Paint', zh: '陆战军械 战绘',
+            desc: '传统军绿色野战武器哑光涂装 · Classic olive-drab military War Paint',
+            grade: 'mercenary', price: P(0, 3.55), src: 'stn',
+            strangeMult: 4.5, unusualBaseKeys: 20, canUnusual: true,
+            note: 'STN 参考 ~2.66–4.44 ref'
+          },
+          {
+            name: 'Ocean Mapped War Paint', zh: '大洋绘图 战绘',
+            desc: '古旧航海海图与罗盘纹路涂装 · Vintage nautical ocean chart War Paint',
+            grade: 'mercenary', price: P(0, 4.88), src: 'stn',
+            wearPrices: { 'Factory New': P(0, 17.88), 'Field-Tested': P(0, 4.88) },
+            strangeMult: 4.5, unusualBaseKeys: 22, canUnusual: true,
+            note: 'STN 久经 4.88r / 崭新 17.88r'
+          },
+          {
+            name: 'Sideshow War Paint', zh: '杂耍表演 战绘',
+            desc: '嘉年华马戏团条纹复古涂装 · Carnival sideshow circus stripe War Paint',
+            grade: 'mercenary', price: P(0, 15.0), src: 'stn',
+            strangeMult: 4.0, unusualBaseKeys: 24, canUnusual: true,
+            note: 'STN 参考 ~15 ref'
+          },
+          {
+            name: 'Beachy Boy War Paint', zh: '沙滩男孩 战绘',
+            desc: '夏日海浪冲浪板清新色调涂装 · Sunny coastal surfboard summer War Paint',
+            grade: 'mercenary', price: P(0, 4.0), src: 'est',
+            strangeMult: 4.2, unusualBaseKeys: 32, canUnusual: true,
+            note: '常规磨损约数 ref，稀有战痕 25–40 Key 档'
+          }
+        ]
+      },
+      {
+        id: 'confidential_collection',
+        series: 97,
+        nameZh: '机密收藏箱 (光剑球棒箱)',
+        nameEn: 'Confidential Collection Case',
+        keyNameEn: 'Invasion Community Update Key',
+        type: 'cosmetic',
+        tagText: '外星入侵 · 光剑箱',
+        tagClass: 'inv',
+        storeRetired: true,
+        casePrice: P(1, 65),
+        casePriceSrc: 'est',
+        stnKeyPrice: P(4, 40),
+        stnKeySrc: 'est',
+        nativeEffectLabel: '外星入侵 2015 (9 款 · 含星云 Nebula)',
+        effects: INVASION_2015_EFFECTS,
+        rosterNote: '完整 10/10 件 + 专属嘲讽 Burstchester · 精英头奖「蝙蝠光剑 Batsaber」· 钥匙已从商店绝版',
+        exclusiveBonusLabel: '嘲讽：异形破胸 Burstchester (~10%)',
+        exclusiveBonuses: [
+          { name: 'Taunt: Burstchester', zh: '嘲讽：异形破胸', desc: '全职业外星异形破胸嘲讽 · All-class alien chestburster taunt', price: P(1, 20), src: 'est' }
+        ],
+        items: [
+          { name: 'Batsaber',             zh: '蝙蝠光剑',       desc: '侦察兵近战武器（可染色光剑球棒，无稀有）· Scout lightsaber melee reskin', grade: 'elite',     price: P(25, 0),   src: 'est', strangeMult: 3.2, unusualBaseKeys: 0,  canUnusual: false, note: '可染色能量剑刃，不支持稀有品质' },
+          { name: 'The C.A.P.P.E.R',      zh: '外星射线枪',     desc: '侦察兵/工程师手枪换皮（射线粒子，无稀有）· Scout/Engineer laser pistol', grade: 'assassin',  price: P(3, 50),   src: 'est', strangeMult: 3.5, unusualBaseKeys: 0,  canUnusual: false, note: '武器换皮，支持奇异，不支持稀有' },
+          { name: 'Captain Space Mann',   zh: '太空曼恩船长',   desc: '全职业复古宇航员透明头盔 · All-class retro space helmet',                 grade: 'assassin',  price: P(1, 30),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 85, canUnusual: true },
+          { name: 'Phononaut',            zh: '星际声呐盔',     desc: '全职业黑胶飞碟天线头盔 · All-class sci-fi saucer antenna helmet',         grade: 'commando',  price: P(0, 32),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 52, canUnusual: true },
+          { name: 'Graylien',             zh: '小灰人面具',     desc: '间谍外星灰人头部饰品 · Spy alien grey head cosmetic',                     grade: 'commando',  price: P(0, 48),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Final Frontiersman',   zh: '终极边疆宇航裤', desc: '狙击手科幻宇航腿部护甲 · Sniper sci-fi spacesuit trousers',               grade: 'commando',  price: P(0, 26),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Universal Translator', zh: '万能翻译帽',     desc: '全职业外星信号发射帽 · All-class alien translator cap',                   grade: 'mercenary', price: P(0, 9.0),  src: 'est', strangeMult: 5.0, unusualBaseKeys: 38, canUnusual: true },
+          { name: 'Cadet Visor',          zh: '太空学员护目镜', desc: '侦察兵荧光科幻护目镜 · Scout glowing sci-fi visor',                       grade: 'mercenary', price: P(0, 8.5),  src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Jupiter Jumpers',      zh: '木星宇航靴',     desc: '火焰兵复古太空喷射靴 · Pyro retro space boots',                           grade: 'mercenary', price: P(0, 7.5),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Phobos Filter',        zh: '火卫一防毒面具', desc: '火焰兵科幻双滤罐面罩 · Pyro sci-fi twin-filter gas mask',                 grade: 'mercenary', price: P(0, 8.0),  src: 'est', strangeMult: 4.5, unusualBaseKeys: 24, canUnusual: true }
+        ]
+      },
+      {
+        id: 'winter_2017_wp',
+        series: 118,
+        nameZh: '2017 冬季战绘箱 (含几何阵营)',
+        nameEn: 'Winter 2017 War Paint Case',
+        keyNameEn: 'Winter 2017 War Paint Key',
+        type: 'warpaint',
+        tagText: '经典战绘箱',
+        tagClass: 'wp',
+        casePrice: P(0, 12.0),
+        casePriceSrc: 'est',
+        stnKeyPrice: P(1, 52.0),
+        stnKeySrc: 'est',
+        nativeEffectLabel: '战绘特效 (炽热/同位素/极寒)',
+        effects: WARPAINT_EFFECTS,
+        rosterNote: '完整 15/15 款经典社区战绘 · 含 Geometrical Teams (几何阵营) 及 Miami Element / Jazzy / Neo Tokyo',
+        exclusiveBonusLabel: null,
+        exclusiveBonuses: [],
+        items: [
+          { name: 'Miami Element War Paint',       zh: '迈阿密元素 战绘',   desc: '复古霓虹棕榈脉冲涂装 · Retro synthwave neon palm War Paint',        grade: 'elite',     price: P(1, 45),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 68, canUnusual: true },
+          { name: 'Jazzy War Paint',               zh: '爵士风情 战绘',     desc: '90年代经典蓝紫波纹纸杯涂装 · Classic 90s jazz wave War Paint',      grade: 'elite',     price: P(1, 20),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 62, canUnusual: true },
+          { name: 'Mosaic War Paint',              zh: '马赛克 战绘',       desc: '阵营色马赛克几何彩砖涂装 · Team-colored mosaic tile War Paint',     grade: 'assassin',  price: P(0, 42),   src: 'est', strangeMult: 4.2, unusualBaseKeys: 36, canUnusual: true },
+          { name: 'Cosmic Calamity War Paint',     zh: '宇宙灾变 战绘',     desc: '深空星云与银河光斑涂装 · Deep-space galaxy nebula War Paint',       grade: 'assassin',  price: P(0, 48),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 42, canUnusual: true },
+          { name: 'Hana War Paint',                zh: '樱花 / 花 战绘',    desc: '日式花卉纹样典雅涂装 · Japanese floral pattern War Paint',          grade: 'assassin',  price: P(0, 38),   src: 'est', strangeMult: 4.2, unusualBaseKeys: 38, canUnusual: true },
+          { name: 'Neo Tokyo War Paint',           zh: '新东京 战绘',       desc: '赛博朋克霓虹都市涂装 · Cyberpunk neon skyline War Paint',           grade: 'commando',  price: P(0, 22),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 32, canUnusual: true },
+          { name: 'Uranium War Paint',             zh: '铀元素 战绘',       desc: '荧光绿核辐射警示涂装 · Glowing radioactive hazard War Paint',       grade: 'commando',  price: P(0, 18),   src: 'est', strangeMult: 4.2, unusualBaseKeys: 28, canUnusual: true },
+          { name: 'Alien Tech War Paint',          zh: '外星科技 战绘',     desc: '外星电路板发光纹路涂装 · Glowing alien circuitry War Paint',        grade: 'commando',  price: P(0, 16),   src: 'est', strangeMult: 4.2, unusualBaseKeys: 26, canUnusual: true },
+          { name: 'Bomber Soul War Paint',         zh: '爆破之魂 战绘',     desc: '涂鸦徽章与复古街头涂装 · Retro graffiti emblem War Paint',          grade: 'commando',  price: P(0, 14),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 24, canUnusual: true },
+          { name: 'Geometrical Teams War Paint',   zh: '几何阵营 战绘',     desc: '红蓝阵营色几何拼色涂装 · Team-colored geometric blocks War Paint',  grade: 'mercenary', price: P(0, 6.5),  src: 'est', strangeMult: 4.5, unusualBaseKeys: 22, canUnusual: true },
+          { name: 'Damascus & Mahogany War Paint', zh: '大马士革与红木 战绘', desc: '高人气大马士革钢配木纹涂装 · Damascus steel & mahogany War Paint', grade: 'mercenary', price: P(0, 12.0), src: 'est', strangeMult: 5.0, unusualBaseKeys: 28, canUnusual: true },
+          { name: 'Cabin Fevered War Paint',       zh: '木屋热 战绘',       desc: '冬日格子法兰绒保暖涂装 · Cozy winter plaid flannel War Paint',      grade: 'mercenary', price: P(0, 5.0),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 18, canUnusual: true },
+          { name: 'Dovetailed War Paint',          zh: '燕尾榫 战绘',       desc: '蓝白木工榫卯拼接涂装 · Clean blue dovetail joinery War Paint',      grade: 'mercenary', price: P(0, 5.5),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 18, canUnusual: true },
+          { name: 'Polar Surprise War Paint',      zh: '极地惊喜 战绘',     desc: '企鹅与冰川卡通冬季涂装 · Cartoon penguin winter War Paint',         grade: 'mercenary', price: P(0, 4.5),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 17, canUnusual: true },
+          { name: 'Snow Covered War Paint',        zh: '白雪覆盖 战绘',     desc: '冰霜积雪质感阵营涂装 · Frosted snow-layer War Paint',               grade: 'mercenary', price: P(0, 5.0),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 19, canUnusual: true }
+        ]
+      },
+      {
+        id: 'crimson_cache',
+        series: 133,
+        nameZh: '绯红储藏箱 (Crimson Cache)',
+        nameEn: 'Crimson Cache Case',
+        keyNameEn: 'Crimson Cache Key',
+        type: 'cosmetic',
+        tagText: '万圣饰品箱',
+        tagClass: 'hw',
+        casePrice: P(0, 21.55),
+        casePriceSrc: 'stn',
+        stnKeyPrice: P(1, 50.44),
+        stnKeySrc: 'stn',
+        nativeEffectLabel: '尖叫要塞 2021 (15 款)',
+        effects: SF_2021_EFFECTS,
+        rosterNote: '完整 19/19 件 + 6 件万圣限定专属额外掉落 · 全游累计开箱量第一',
+        exclusiveBonusLabel: '6 件万圣限定饰品 (~10%)',
+        exclusiveBonuses: [
+          { name: 'Corpse Carrier', zh: '僵尸背夫',     desc: '侦察兵万圣限定搞笑下半身 · Scout Halloween-restricted costume', price: P(0, 42), src: 'est' },
+          { name: 'Computron 5000', zh: '电脑头 5000',  desc: '多职业万圣限定复古显示器头 · Multi-class CRT monitor head',    price: P(0, 12), src: 'est' },
+          { name: 'Miami Rooster',  zh: '迈阿密公鸡',   desc: '全职业万圣限定公鸡面具 · All-class rooster mask',              price: P(0, 18), src: 'est' },
+          { name: 'Poopy Doe',      zh: '小鹿士兵',     desc: '士兵万圣限定鹿头饰品 · Soldier deer head cosmetic',            price: P(0, 9),  src: 'est' },
+          { name: "Batter's Beak",  zh: '击球手鸟喙',   desc: '侦察兵万圣限定鸟头面具 · Scout bird mask cosmetic',            price: P(0, 8),  src: 'est' },
+          { name: 'War Dog',        zh: '战犬头套',     desc: '士兵万圣限定狗头饰品 · Soldier dog head cosmetic',             price: P(0, 10), src: 'est' }
+        ],
+        items: [
+          { name: 'Towering Patch of Pumpkins', zh: '南瓜叠叠乐高帽',   desc: '全职业三层南瓜高礼帽 · All-class stacked pumpkin tower hat',      grade: 'elite',     price: P(0, 17.22), src: 'stn', strangeMult: 5.5, unusualBaseKeys: 45, canUnusual: true },
+          { name: 'Wandering Wraith',           zh: '游荡幽灵兜帽',     desc: '火焰兵发光幽灵兜帽 · Pyro glowing phantom hood',                  grade: 'assassin',  price: P(0, 18),    src: 'est', strangeMult: 5.5, unusualBaseKeys: 24, canUnusual: true },
+          { name: 'The Bone Cone',              zh: '白骨尖帽',         desc: '火焰兵骸骨巫师尖顶帽 · Pyro skeletal wizard cone hat',            grade: 'assassin',  price: P(0, 13),    src: 'est', strangeMult: 5.0, unusualBaseKeys: 19, canUnusual: true },
+          { name: 'Gruesome Gourd',             zh: '阴森南瓜盔',       desc: '火焰兵南瓜头造型面罩 · Pyro carved pumpkin head',                 grade: 'assassin',  price: P(0, 11),    src: 'est', strangeMult: 5.0, unusualBaseKeys: 17, canUnusual: true },
+          { name: 'Second-Head Headwear',       zh: '双头套娃礼帽',     desc: '全职业假头托帽搞怪饰品 · All-class second-head novelty hat',      grade: 'commando',  price: P(0, 15),    src: 'est', strangeMult: 5.0, unusualBaseKeys: 22, canUnusual: true },
+          { name: 'Alakablamicon',              zh: '爆破魔导书帽',     desc: '全职业魔法书飞帽 · All-class floating grimoire hat',              grade: 'commando',  price: P(0, 8.5),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 15, canUnusual: true },
+          { name: 'Goalkeeper',                 zh: '冰球守门员面具',   desc: '全职业曲棍球恐怖面具 · All-class hockey goalie mask',             grade: 'commando',  price: P(0, 11),    src: 'est', strangeMult: 5.0, unusualBaseKeys: 17, canUnusual: true },
+          { name: 'Eyequarium',                 zh: '眼球水族缸',       desc: '火焰兵玻璃眼球头缸 · Pyro eyeball aquarium head',                 grade: 'commando',  price: P(0, 9.5),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 16, canUnusual: true },
+          { name: 'The Hook, Line, and Thinker',zh: '钓钩脑壳帽',       desc: '工程师渔夫脑罐帽 · Engineer angler brain-jar hat',                grade: 'commando',  price: P(0, 7.5),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 14, canUnusual: true },
+          { name: 'Optic Nerve',                zh: '视神经头套',       desc: '全职业巨型眼球头饰 · All-class giant eyeball hat',                grade: 'commando',  price: P(0, 8.0),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 15, canUnusual: true },
+          { name: 'Beanie The All-Gnawing',     zh: '噬咬针织帽',       desc: '全职业长满利齿的针织帽 · All-class toothed monster beanie',       grade: 'mercenary', price: P(0, 4.5),   src: 'est', strangeMult: 5.0, unusualBaseKeys: 14, canUnusual: true },
+          { name: 'Creepy Crawlers',            zh: '爬虫软帽',         desc: '全职业蜘蛛主题软呢帽 · All-class spider-themed hat',              grade: 'mercenary', price: P(0, 3.0),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 11, canUnusual: true },
+          { name: 'Death Stare',                zh: '死亡凝视帽',       desc: '士兵暗黑眼眸头盔 · Soldier dark gazing helmet',                   grade: 'mercenary', price: P(0, 3.2),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 12, canUnusual: true },
+          { name: 'Hat Outta Hell',             zh: '地狱飞翼帽',       desc: '全职业恶魔蝙蝠翼礼帽 · All-class demon-wing hat',                 grade: 'mercenary', price: P(0, 3.5),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 12, canUnusual: true },
+          { name: 'Smiling Somen',              zh: '微笑能剧鬼面',     desc: '全职业日式武士鬼面具 · All-class Japanese samurai mask',          grade: 'mercenary', price: P(0, 4.2),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 13, canUnusual: true },
+          { name: 'Spooky Head-Bouncers',       zh: '幽灵弹簧头箍',     desc: '全职业万圣南瓜/幽灵弹簧发箍 · All-class bouncy Halloween band',   grade: 'mercenary', price: P(0, 3.8),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 13, canUnusual: true },
+          { name: 'The Scariest Mask EVER',     zh: '史上最吓人面具',   desc: '全职业搞怪万圣面具 · All-class goofy spooky mask',                grade: 'mercenary', price: P(0, 3.5),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 12, canUnusual: true },
+          { name: "Trickster's Treats",         zh: '捣蛋鬼糖果帽',     desc: '全职业万圣糖果桶礼帽 · All-class candy-bucket hat',               grade: 'mercenary', price: P(0, 3.2),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 12, canUnusual: true },
+          { name: 'Twisted Topper',             zh: '扭曲高礼帽',       desc: '全职业哥特扭曲魔术高帽 · All-class gothic twisted top hat',       grade: 'mercenary', price: P(0, 4.0),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 13, canUnusual: true }
+        ]
+      },
+      {
+        id: 'blue_moon',
+        series: 119,
+        nameZh: '蓝月饰品箱 (Blue Moon)',
+        nameEn: 'Blue Moon Cosmetic Case',
+        keyNameEn: 'Blue Moon Cosmetic Key',
+        type: 'cosmetic',
+        tagText: '常青饰品箱',
+        tagClass: '',
+        casePrice: P(0, 2.11),
+        casePriceSrc: 'stn',
+        stnKeyPrice: P(1, 42.0),
+        stnKeySrc: 'stn',
+        nativeEffectLabel: '经典 1~3 期 (29 款)',
+        effects: CLASSIC_GEN123_EFFECTS,
+        rosterNote: '完整 19/19 件 · 穿搭硬通货云集 (含 Assassin\'s Attire / Antarctic Eyewear)',
+        exclusiveBonusLabel: null,
+        exclusiveBonuses: [],
+        items: [
+          { name: 'Robin Walkers',          zh: '知更鸟雪靴',     desc: '全职业毛绒冬日雪地靴 · All-class fur-lined winter boots',          grade: 'elite',     price: P(1, 45),    src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Private Maggot Muncher', zh: '蛆虫列兵宠物',   desc: '士兵肩头浣熊宠物饰品 · Soldier shoulder raccoon pet',              grade: 'assassin',  price: P(0, 42),    src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'The Cold Case',          zh: '冷酷风衣',       desc: '狙击手经典冬日长风衣 · Sniper winter trench coat',                 grade: 'assassin',  price: P(0, 38),    src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'The Frag Proof Fragger', zh: '防爆破片头盔',   desc: '爆破手重型防爆面罩盔 · Demoman heavy blast helmet',                grade: 'assassin',  price: P(0, 24.66), src: 'stn', strangeMult: 5.0, unusualBaseKeys: 26, canUnusual: true },
+          { name: "Veteran's Attire",       zh: '老兵礼服大衣',   desc: '士兵高人气复古军官风衣 · Soldier officer greatcoat',               grade: 'commando',  price: P(1, 15),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Blizzard Britches',      zh: '暴雪运动裤',     desc: '侦察兵冬日防风长裤 · Scout winter track pants',                    grade: 'commando',  price: P(0, 22),    src: 'est', strangePrice: P(3, 52.44), unusualBaseKeys: 0, canUnusual: false, note: 'Strange STN ~3K 52.44r' },
+          { name: 'Scourge of the Sky',     zh: '苍穹天灾大衣',   desc: '医生皮毛领飞行员大衣 · Medic fur-collar aviator coat',             grade: 'commando',  price: P(0, 20),    src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Starboard Crusader',     zh: '星尘十字军帽',   desc: '机枪手 JOJO 风格舰长帽 · Heavy JoJo-inspired cap',                 grade: 'commando',  price: P(0, 18),    src: 'est', strangeMult: 5.0, unusualBaseKeys: 32, canUnusual: true },
+          { name: "Punk's Pomp",            zh: '朋克飞机头',     desc: '侦察兵复古摇滚飞机头 · Scout rockabilly pompadour hair',           grade: 'commando',  price: P(0, 12),    src: 'est', strangeMult: 4.5, unusualBaseKeys: 24, canUnusual: true },
+          { name: 'The Burning Question',   zh: '炙热侦探帽',     desc: '火焰兵黑色侦探软呢帽 · Pyro detective fedora',                     grade: 'commando',  price: P(0, 14),    src: 'est', strangeMult: 4.5, unusualBaseKeys: 22, canUnusual: true },
+          { name: 'Aristotle',              zh: '亚里士多德猫头鹰', desc: '间谍肩头小猫头鹰宠物 · Spy shoulder owl pet',                    grade: 'commando',  price: P(0, 10),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: "Assassin's Attire",      zh: '刺客西装夹克',   desc: '间谍超高人气修身战术西装 · Spy sleek tactical suit',               grade: 'mercenary', price: P(0, 58),    src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'The Hot Case',           zh: '火热侦探风衣',   desc: '火焰兵经典长款侦探风衣 · Pyro classic detective trench coat',      grade: 'mercenary', price: P(0, 10),    src: 'est', strangePrice: P(0, 35.88), unusualBaseKeys: 0, canUnusual: false, note: 'Strange STN ~35.88r' },
+          { name: 'Antarctic Eyewear',      zh: '南极护目镜发型', desc: '多职业百搭短发护目镜 · Multi-class hair & snow goggles',           grade: 'mercenary', price: P(0, 5.0),   src: 'stn', strangeMult: 7.0, unusualBaseKeys: 42, canUnusual: true },
+          { name: 'Tsar Platinum',          zh: '沙皇白金大衣',   desc: '机枪手 JOJO 风格立领制服 · Heavy JoJo-inspired uniform coat',      grade: 'mercenary', price: P(0, 6.0),   src: 'est', strangeMult: 5.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Wipe Out Wraps',         zh: '冲浪手运动衫',   desc: '侦察兵街头防风夹克 · Scout casual windbreaker jacket',             grade: 'mercenary', price: P(0, 7.5),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'The Tundra Top',         zh: '苔原毛线帽',     desc: '全职业百搭毛线滑雪帽 · All-class knit winter beanie',              grade: 'mercenary', price: P(0, 4.2),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 18, canUnusual: true },
+          { name: 'Sky High Fly Guy',       zh: '冲天飞行盔',     desc: '士兵喷气机飞行员头盔 · Soldier jet pilot helmet',                  grade: 'mercenary', price: P(0, 3.8),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 16, canUnusual: true },
+          { name: 'The Head Hedge',         zh: '灌木伪装盔',     desc: '狙击手吉利服草丛头盔 · Sniper ghillie camouflage helmet',          grade: 'mercenary', price: P(0, 3.5),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 15, canUnusual: true }
+        ]
+      },
+      {
+        id: 'mayflower',
+        series: 102,
+        nameZh: '五月花饰品箱 (Mayflower)',
+        nameEn: 'Mayflower Cosmetic Case',
+        keyNameEn: 'Mayflower Cosmetic Key',
+        type: 'cosmetic',
+        tagText: '常青饰品箱',
+        tagClass: '',
+        casePrice: P(0, 11.0),
+        casePriceSrc: 'stn',
+        stnKeyPrice: P(1, 23.66),
+        stnKeySrc: 'stn',
+        nativeEffectLabel: '经典 1~3 期 (29 款)',
+        effects: CLASSIC_GEN123_EFFECTS,
+        rosterNote: '完整 14/14 件 · 双精英大奖 The Dead Head (骷髅面具) & Bedouin Bandana (贝都因头巾)',
+        exclusiveBonusLabel: null,
+        exclusiveBonuses: [],
+        items: [
+          { name: 'The Dead Head',            zh: '死神骷髅面具',     desc: '间谍顶级高价立体骷髅面具 · Spy iconic sculpted skull mask',      grade: 'elite',     price: P(12, 47.77), src: 'stn', strangeMult: 3.8, unusualBaseKeys: 0,   canUnusual: false },
+          { name: 'Bedouin Bandana',          zh: '贝都因荒漠头巾',   desc: '全职业高人气刺客兜帽围巾 · All-class desert hood bandana',       grade: 'elite',     price: P(4, 51.44),  src: 'stn', strangePrice: P(14, 5.66), unusualBaseKeys: 125, canUnusual: true, note: 'Strange STN ~14K 5.66r' },
+          { name: 'The Dayjogger',            zh: '白昼跑者墨镜',     desc: '全职业复古圆形太阳镜 · All-class stylish round sunglasses',      grade: 'assassin',  price: P(0, 52.22),  src: 'stn', strangeMult: 4.5, unusualBaseKeys: 28,  canUnusual: true },
+          { name: 'Dad Duds',                 zh: '老爸复古衬衫',     desc: '工程师居家格子休闲衬衫 · Engineer casual plaid dad shirt',       grade: 'assassin',  price: P(0, 48),     src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,   canUnusual: false },
+          { name: 'The Lurking Legionnaire',  zh: '潜伏军团风衣',     desc: '间谍军官风双排扣风衣 · Spy military double-breasted coat',       grade: 'commando',  price: P(0, 38),     src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,   canUnusual: false },
+          { name: "The Patriot's Pouches",    zh: '爱国者战术弹袋',   desc: '多职业胸挂手雷战术带 · Multi-class tactical chest pouches',      grade: 'commando',  price: P(0, 16),     src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,   canUnusual: false },
+          { name: "Herald's Helm",            zh: '传令官头盔',       desc: '爆破手中世纪骑士头盔 · Demoman medieval knight helmet',          grade: 'commando',  price: P(0, 10),     src: 'est', strangeMult: 4.0, unusualBaseKeys: 18,  canUnusual: true },
+          { name: 'The Gauzed Gaze',          zh: '绷带凝视',         desc: '医生战地缠绷带眼罩 · Medic bandaged head wrap',                  grade: 'commando',  price: P(0, 10),     src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,   canUnusual: false },
+          { name: 'The Airdog',               zh: '空中飞犬头盔',     desc: '侦察兵复古飞行员头盔 · Scout vintage flight helmet',             grade: 'mercenary', price: P(0, 4.5),    src: 'est', strangeMult: 5.0, unusualBaseKeys: 20,  canUnusual: true },
+          { name: 'The Scoped Spartan',       zh: '瞄准斯巴达盔',     desc: '狙击手斯巴达羽饰战盔 · Sniper Spartan plumed helmet',            grade: 'mercenary', price: P(0, 4.0),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 16,  canUnusual: true },
+          { name: "The Demo's Dustcatcher",   zh: '爆破手防尘面巾',   desc: '爆破手荒漠护目镜围巾 · Demoman desert scarf & goggles',          grade: 'mercenary', price: P(0, 4.0),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,   canUnusual: false },
+          { name: 'The Surgical Survivalist', zh: '外科求生者战靴',   desc: '医生绑腿军靴与手套 · Medic combat boots & gloves',               grade: 'mercenary', price: P(0, 4.0),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,   canUnusual: false },
+          { name: 'Courtly Cuirass',          zh: '宫廷胸甲',         desc: '爆破手中世纪板甲胸甲 · Demoman medieval steel breastplate',      grade: 'mercenary', price: P(0, 3.2),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,   canUnusual: false },
+          { name: "Squire's Sabatons",        zh: '侍从铁靴',         desc: '爆破手中世纪骑士铁靴 · Demoman medieval armored boots',          grade: 'mercenary', price: P(0, 3.0),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,   canUnusual: false }
+        ]
+      },
+      {
+        id: 'winter_2017',
+        series: 117,
+        nameZh: '2017 冬季饰品箱',
+        nameEn: 'Winter 2017 Cosmetic Case',
+        keyNameEn: 'Winter 2017 Cosmetic Key',
+        type: 'cosmetic',
+        tagText: '圣诞饰品箱',
+        tagClass: '',
+        casePrice: P(0, 6.66),
+        casePriceSrc: 'stn',
+        stnKeyPrice: P(2, 10.66),
+        stnKeySrc: 'stn',
+        nativeEffectLabel: '经典 1~3 期 (29 款)',
+        effects: CLASSIC_GEN123_EFFECTS,
+        rosterNote: '完整 20/20 件 + 专属额外掉落 Festivizer · 含人气猫耳帽 The Cat\'s Pajamas',
+        exclusiveBonusLabel: 'Festivizer 节日化工具 (~10%)',
+        exclusiveBonuses: [
+          { name: 'Festivizer', zh: '节日化工具', desc: '为武器缠绕圣诞彩灯的消耗工具 · Adds festive Christmas lights to weapons', price: P(0, 65), src: 'est' }
+        ],
+        items: [
+          { name: 'Balloonihoodie',       zh: '气球独角兽连帽',   desc: '火焰兵可爱独角兽连帽头饰 · Pyro cute Balloonicorn hoodie',       grade: 'elite',     price: P(2, 15),   src: 'est', strangeMult: 5.0, unusualBaseKeys: 50,  canUnusual: true },
+          { name: 'Hungover Hero',        zh: '宿醉英雄头盔',     desc: '爆破手冰袋宿醉搞笑头饰 · Demoman ice-pack hangover cap',         grade: 'elite',     price: P(1, 20),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 32,  canUnusual: true },
+          { name: "The Cat's Pajamas",    zh: '猫咪睡衣连帽',     desc: '火焰兵超高人气猫耳连帽衫 · Pyro super-popular cat-ear hood',     grade: 'assassin',  price: P(5, 3.11), src: 'stn', strangeMult: 4.0, unusualBaseKeys: 125, canUnusual: true },
+          { name: 'Coldfront Carapace',   zh: '寒锋甲壳大衣',     desc: '医生厚重冬日军用大衣 · Medic heavy winter trench armor',         grade: 'assassin',  price: P(0, 35),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,   canUnusual: false },
+          { name: 'The Handsome Hitman',  zh: '英俊杀手发型',     desc: '狙击手干练后梳发型与围巾 · Sniper slick hair & winter scarf',    grade: 'assassin',  price: P(0, 28),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 24,  canUnusual: true },
+          { name: 'Burning Beanie',       zh: '炽热针织帽',       desc: '火焰兵复古护耳毛线帽 · Pyro cozy winter beanie',                 grade: 'commando',  price: P(0, 14),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 22,  canUnusual: true },
+          { name: 'Coldfront Commander',  zh: '寒锋指挥官头盔',   desc: '医生冬日防风护目镜军盔 · Medic winter commander helmet',         grade: 'commando',  price: P(0, 13),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 20,  canUnusual: true },
+          { name: "Sledder's Sidekick",   zh: '雪橇犬小伙伴',     desc: '多职业口袋哈士奇幼犬宠物 · Multi-class pocket husky puppy',      grade: 'commando',  price: P(0, 24),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,   canUnusual: false },
+          { name: 'Wild West Whiskers',   zh: '狂野西部胡须',     desc: '工程师西部牛仔浓密八字胡 · Engineer cowboy mustache',            grade: 'commando',  price: P(0, 12),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,   canUnusual: false },
+          { name: 'Melody Of Misery',     zh: '悲歌小提琴盒',     desc: '爆破手背负式琴盒与围巾 · Demoman back violin case',              grade: 'commando',  price: P(0, 9.5),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,   canUnusual: false },
+          { name: 'Blast Blocker',        zh: '防爆护甲背心',     desc: '爆破手重型冬日防弹背心 · Demoman padded winter blast vest',      grade: 'mercenary', price: P(0, 4.5),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,   canUnusual: false },
+          { name: 'Brass Bucket',         zh: '黄铜铁桶头盔',     desc: '士兵中世纪金属平顶战盔 · Soldier medieval great helm',           grade: 'mercenary', price: P(0, 3.8),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 15,  canUnusual: true },
+          { name: 'Down Tundra Coat',     zh: '苔原羽绒大衣',     desc: '狙击手保暖毛领羽绒派克 · Sniper fur-trimmed winter parka',       grade: 'mercenary', price: P(0, 5.5),  src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,   canUnusual: false },
+          { name: 'Pocket Santa',         zh: '口袋圣诞老人',     desc: '多职业口袋圣诞老人玩偶 · Multi-class pocket Santa plush',        grade: 'mercenary', price: P(0, 4.5),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,   canUnusual: false },
+          { name: 'Pocket Yeti',          zh: '口袋大脚雪人',     desc: '多职业口袋小雪人玩偶 · Multi-class pocket Yeti plush',           grade: 'mercenary', price: P(0, 4.0),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,   canUnusual: false },
+          { name: 'Polar Bear',           zh: '北极熊皮帽',       desc: '机枪手厚实冬日熊皮雷锋帽 · Heavy thick fur ushanka hat',         grade: 'mercenary', price: P(0, 3.5),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 15,  canUnusual: true },
+          { name: 'Puffy Polar Cap',      zh: '蓬松极地帽',       desc: '侦察兵冬日护耳飞行帽 · Scout puffy winter earflap cap',          grade: 'mercenary', price: P(0, 3.8),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 16,  canUnusual: true },
+          { name: 'The Caribou Companion',zh: '驯鹿小伙伴',       desc: '狙击手肩头圣诞小驯鹿 · Sniper shoulder baby reindeer',           grade: 'mercenary', price: P(0, 5.0),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,   canUnusual: false },
+          { name: "The Sinner's Shade",   zh: '罪人墨镜帽',       desc: '狙击手冬日针织帽配墨镜 · Sniper beanie & dark shades',           grade: 'mercenary', price: P(0, 4.2),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 16,  canUnusual: true },
+          { name: "Trucker's Topper",     zh: '卡车司机帽',       desc: '全职业复古网眼卡车帽 · All-class retro trucker cap',             grade: 'mercenary', price: P(0, 3.8),  src: 'est', strangeMult: 4.0, unusualBaseKeys: 16,  canUnusual: true }
+        ]
+      },
+      {
+        id: 'summer_2020',
+        series: 127,
+        nameZh: '2020 夏季饰品箱',
+        nameEn: 'Summer 2020 Cosmetic Case',
+        keyNameEn: 'Summer 2020 Cosmetic Key',
+        type: 'cosmetic',
+        tagText: '常青饰品箱',
+        tagClass: '',
+        casePrice: P(0, 9.88),
+        casePriceSrc: 'stn',
+        stnKeyPrice: P(1, 36.77),
+        stnKeySrc: 'stn',
+        nativeEffectLabel: '2020 夏季特效 (9 款)',
+        effects: SUMMER_2020_EFFECTS,
+        rosterNote: '完整 22/22 件 · 双精英大奖 Hypno-Eyes (催眠眼镜) & Breadcrab (面包头蟹)',
+        exclusiveBonusLabel: null,
+        exclusiveBonuses: [],
+        items: [
+          { name: 'Hypno-Eyes',           zh: '催眠眼镜',         desc: '全职业无槽位冲突百搭催眠镜 · All-class no-conflict hypno glasses', grade: 'elite',     price: P(32, 63.44), src: 'stn', strangeMult: 3.5, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Breadcrab',            zh: '变异面包头蟹',     desc: '全职业半条命联动面包蟹帽 · All-class Half-Life breadcrab hat',     grade: 'elite',     price: P(6, 58.22),  src: 'stn', strangeMult: 4.5, unusualBaseKeys: 82, canUnusual: true },
+          { name: 'Loaf Loafers',         zh: '变异面包拖鞋',     desc: '全职业会张嘴的面包怪拖鞋 · All-class mutated bread slippers',      grade: 'assassin',  price: P(4, 5.0),    src: 'stn', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Hawk Warrior',         zh: '雄鹰战士头饰',     desc: '爆破手印第安鹰羽战盔 · Demoman feathered hawk headgear',           grade: 'assassin',  price: P(0, 28),     src: 'est', strangeMult: 5.0, unusualBaseKeys: 28, canUnusual: true },
+          { name: 'Smoking Jacket',       zh: '丝绒吸烟装',       desc: '间谍贵族复古丝绒礼服 · Spy luxury velvet smoking jacket',          grade: 'assassin',  price: P(0, 24),     src: 'est', strangeMult: 5.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Flamehawk',            zh: '烈焰莫西干',       desc: '火焰兵朋克铆钉火焰鸡冠 · Pyro fiery mohawk headgear',              grade: 'assassin',  price: P(0, 22),     src: 'est', strangeMult: 5.0, unusualBaseKeys: 25, canUnusual: true },
+          { name: 'Flatliner',            zh: '心电图战甲',       desc: '医生赛博科幻心电图面罩 · Medic sci-fi heart-monitor visor',        grade: 'commando',  price: P(0, 16),     src: 'est', strangeMult: 5.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Momma Kiev',           zh: '基辅鸡妈妈宠物',   desc: '机枪手肩头大鸟宠物饰品 · Heavy shoulder bird companion',           grade: 'commando',  price: P(0, 15),     src: 'est', strangeMult: 5.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Breach and Bomb',      zh: '破门爆破盔',       desc: '士兵战术防暴头盔配护目镜 · Soldier tactical breach helmet',        grade: 'commando',  price: P(0, 10),     src: 'est', strangeMult: 4.5, unusualBaseKeys: 20, canUnusual: true },
+          { name: "Bird's Eye Viewer",    zh: '鸟瞰摄影鸽',       desc: '侦察兵胸挂监控鸽子相机 · Scout pigeon spy-camera cosmetic',        grade: 'commando',  price: P(0, 9.0),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Hazard Headgear',      zh: '生化防护头罩',     desc: '狙击手辐射防化兜帽面具 · Sniper hazmat hood & mask',               grade: 'commando',  price: P(0, 8.5),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 18, canUnusual: true },
+          { name: 'Tools of the Tourist', zh: '游客装备套装',     desc: '侦察兵度假风相机与腰包 · Scout tourist camera & fanny pack',       grade: 'commando',  price: P(0, 7.5),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Crabe de Chapeau',     zh: '间谍蟹礼帽',       desc: '间谍头顶可爱间谍蟹宠物帽 · Spy head-mounted Spycrab hat',          grade: 'mercenary', price: P(0, 4.5),    src: 'est', strangeMult: 5.0, unusualBaseKeys: 19, canUnusual: true },
+          { name: 'Poolside Polo',        zh: '泳池休闲 Polo 衫', desc: '工程师夏日条纹休闲短袖 · Engineer summer striped polo shirt',      grade: 'mercenary', price: P(0, 4.11),   src: 'stn', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Fire Fighter',         zh: '烈火斗士头带',     desc: '火焰兵街头霸王风发型头带 · Pyro martial-arts headband hair',       grade: 'mercenary', price: P(0, 4.0),    src: 'est', strangeMult: 4.5, unusualBaseKeys: 17, canUnusual: true },
+          { name: 'Sophisticated Smoker', zh: '老派烟斗帽',       desc: '全职业绅士软呢帽配烟斗 · All-class gentleman fedora & pipe',       grade: 'mercenary', price: P(0, 4.0),    src: 'est', strangeMult: 5.0, unusualBaseKeys: 18, canUnusual: true },
+          { name: 'Soda Specs',           zh: '汽水运动镜',       desc: '侦察兵复古亮色运动墨镜 · Scout retro sport sunglasses',            grade: 'mercenary', price: P(0, 3.8),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Self-Care',            zh: '自我护理面膜',     desc: '医生黄瓜片放松美容面膜 · Medic relaxing spa face mask',            grade: 'mercenary', price: P(0, 3.5),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'California Cap',       zh: '加州冲浪帽',       desc: '侦察兵复古网球遮阳帽 · Scout vintage summer visor cap',            grade: 'mercenary', price: P(0, 3.5),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 15, canUnusual: true },
+          { name: 'Head Of Defense',      zh: '防御铁壳盔',       desc: '工程师步哨枪造型安全帽 · Engineer sentry-shaped helmet',           grade: 'mercenary', price: P(0, 3.5),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 15, canUnusual: true },
+          { name: 'Bazaar Bauble',        zh: '集市宝石头巾',     desc: '爆破手阿拉伯宝石头巾帽 · Demoman jeweled desert turban',           grade: 'mercenary', price: P(0, 3.2),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 15, canUnusual: true },
+          { name: 'Jarmaments',           zh: '瓶手道弹药带',     desc: '狙击手战术尿瓶挂带 · Sniper tactical Jarate bandolier',            grade: 'mercenary', price: P(0, 3.0),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false }
+        ]
+      },
+      {
+        id: 'violet_vermin',
+        series: 120,
+        nameZh: '紫色害虫石匣 (Violet Vermin)',
+        nameEn: 'Violet Vermin Case',
+        keyNameEn: 'Violet Vermin Key',
+        type: 'cosmetic',
+        tagText: '万圣饰品箱',
+        tagClass: 'hw',
+        casePrice: P(0, 37.77),
+        casePriceSrc: 'stn',
+        stnKeyPrice: P(1, 38.0),
+        stnKeySrc: 'est',
+        nativeEffectLabel: '尖叫要塞 2018 (11 款)',
+        effects: SF_2018_EFFECTS,
+        rosterNote: '完整 20/20 件 + 4 件万圣限定专属额外掉落 · 精英头奖招财猫帽 Lucky Cat Hat',
+        exclusiveBonusLabel: '4 件万圣限定饰品 (~10%)',
+        exclusiveBonuses: [
+          { name: 'Crocodile Mun-Dee', zh: '鳄鱼曼迪头套',   desc: '狙击手万圣限定鳄鱼头套 · Sniper Halloween crocodile head',      price: P(0, 12), src: 'est' },
+          { name: "Scoper's Scales",   zh: '狙击手鳄鳞背甲', desc: '狙击手万圣限定鳄鱼尾巴背甲 · Sniper Halloween crocodile tail',  price: P(0, 8),  src: 'est' },
+          { name: 'Dell in the Shell', zh: '乌龟工程师头套', desc: '工程师万圣限定龟壳头套 · Engineer Halloween turtle head',       price: P(0, 10), src: 'est' },
+          { name: 'A Shell of a Mann', zh: '硬汉龟壳背甲',   desc: '工程师万圣限定巨型龟壳 · Engineer Halloween turtle shell',      price: P(0, 8),  src: 'est' }
+        ],
+        items: [
+          { name: 'Lucky Cat Hat',               zh: '招财猫帽',           desc: '全职业超高人气日式招财猫头饰 · All-class lucky cat hat',          grade: 'elite',     price: P(6, 37.55), src: 'stn', strangePrice: P(34, 51.55), unusualBaseKeys: 75, canUnusual: true, note: 'Strange STN ~34K 51.55r' },
+          { name: 'Mr. Quackers',                zh: '嘎嘎鸭鸭帽',         desc: '火焰兵黄色橡胶鸭子头套 · Pyro rubber ducky headgear',             grade: 'assassin',  price: P(0, 34),    src: 'est', strangeMult: 5.0, unusualBaseKeys: 32, canUnusual: true },
+          { name: 'Terror-Antula',               zh: '恐怖狼蛛帽',         desc: '全职业毛绒大蜘蛛趴头帽 · All-class giant tarantula hat',          grade: 'assassin',  price: P(0, 24),    src: 'est', strangeMult: 5.0, unusualBaseKeys: 26, canUnusual: true },
+          { name: 'Defragmenting Hard Hat 17%',  zh: '磁盘整理安全帽',     desc: '工程师进度条发光科幻头盔 · Engineer loading-bar hard hat',        grade: 'assassin',  price: P(0, 20),    src: 'est', strangeMult: 5.0, unusualBaseKeys: 24, canUnusual: true },
+          { name: 'Aim Assistant',               zh: '瞄准小助手',         desc: '工程师肩头迷你机械步哨宠物 · Engineer shoulder mini-sentry',      grade: 'commando',  price: P(0, 12),    src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Pyro in Chinatown',           zh: '唐人街火焰兵',       desc: '火焰兵赛博风兜帽与耳机 · Pyro neon hood & headphones',            grade: 'commando',  price: P(0, 14),    src: 'est', strangeMult: 4.5, unusualBaseKeys: 22, canUnusual: true },
+          { name: 'The Tank Top',                zh: '坦克炮塔头盔',       desc: '士兵迷你坦克造型钢盔 · Soldier mini-tank helmet',                 grade: 'commando',  price: P(0, 11),    src: 'est', strangeMult: 4.5, unusualBaseKeys: 18, canUnusual: true },
+          { name: 'Athenian Attire',             zh: '雅典战士铠甲',       desc: '士兵古希腊轻甲战袍 · Soldier ancient Greek armor',                grade: 'commando',  price: P(0, 9.5),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Dressperado',                 zh: '亡命徒牛仔衬衫',     desc: '间谍西部复古牛仔礼服 · Spy western outlaw shirt',                 grade: 'commando',  price: P(0, 9.0),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Gaelic Glutton',              zh: '盖尔暴食者大肚',     desc: '爆破手啤酒肚搞笑上衣 · Demoman beer-belly shirt',                 grade: 'commando',  price: P(0, 9.5),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Deadbeats',                   zh: '死亡节拍耳机',       desc: '全职业涂鸦潮牌发光耳机 · All-class neon graffiti headphones',     grade: 'mercenary', price: P(0, 5.5),   src: 'est', strangeMult: 5.0, unusualBaseKeys: 22, canUnusual: true },
+          { name: 'Vampire Vanquisher',          zh: '吸血鬼猎人帽',       desc: '士兵范海辛风猎魔长发帽 · Soldier vampire-hunter hat',             grade: 'mercenary', price: P(0, 5.0),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 18, canUnusual: true },
+          { name: 'The Arachno-Arsonist',        zh: '蛛眼纵火犯',         desc: '火焰兵八眼机械蜘蛛面罩 · Pyro eight-eyed spider mask',            grade: 'mercenary', price: P(0, 5.0),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Mini-Engy',                   zh: '迷你工程师玩偶',     desc: '工程师肩头迷你分身宠物 · Engineer pocket mini-Engy pet',          grade: 'mercenary', price: P(0, 4.5),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Mann-O-War',                  zh: '战舰水母帽',         desc: '火焰兵透明发光水母头饰 · Pyro glowing jellyfish hat',             grade: 'mercenary', price: P(0, 3.8),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 16, canUnusual: true },
+          { name: "Murderer's Motif",            zh: '谋杀者帽饰',         desc: '间谍经典西部宽檐礼帽 · Spy western wide-brim hat',                grade: 'mercenary', price: P(0, 3.8),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 16, canUnusual: true },
+          { name: 'Highway Star',                zh: '公路之星发型',       desc: '狙击手摇滚朋克飞机头 · Sniper rockabilly biker hair',             grade: 'mercenary', price: P(0, 3.5),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 15, canUnusual: true },
+          { name: "Bandit's Boots",              zh: '匪徒马靴',           desc: '间谍西部马刺皮靴 · Spy western spurred boots',                    grade: 'mercenary', price: P(0, 3.2),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: "Hephaistos' Handcraft",       zh: '赫菲斯托斯护腿',     desc: '士兵古希腊青铜护胫战靴 · Soldier Greek bronze greaves',           grade: 'mercenary', price: P(0, 3.2),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Olympic Leapers',             zh: '奥林匹克飞跃靴',     desc: '侦察兵古希腊飞翼凉鞋 · Scout Greek winged sandals',               grade: 'mercenary', price: P(0, 3.0),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false }
+        ]
+      },
+      {
+        id: 'gargoyle',
+        series: 98,
+        nameZh: '石像鬼石匣 (Gargoyle)',
+        nameEn: 'Gargoyle Case',
+        keyNameEn: 'Gargoyle Key',
+        type: 'cosmetic',
+        tagText: '高价绝版箱',
+        tagClass: 'hw',
+        casePrice: P(6, 42.22),
+        casePriceSrc: 'stn',
+        stnKeyPrice: P(1, 20.55),
+        stnKeySrc: 'stn',
+        nativeEffectLabel: '尖叫要塞 2015 (7 款)',
+        effects: SF_2015_EFFECTS,
+        rosterNote: '完整 19/19 件 · 空箱已破 6 Key！天价头奖三连小猫 Catastrophic Companions',
+        exclusiveBonusLabel: null,
+        exclusiveBonuses: [],
+        items: [
+          { name: 'Catastrophic Companions', zh: '灾难小猫三剑客',   desc: '全职业天价肩挂三只小猫宠物 · All-class prized trio of kittens',   grade: 'elite',     price: P(145, 15),   src: 'stn', strangePrice: P(777, 29.55), unusualBaseKeys: 0,  canUnusual: false, note: 'Strange STN ~777K 29.55r' },
+          { name: "Arthropod's Aspect",      zh: '节肢蜘蛛头盔',     desc: '火焰兵写实昆虫复眼头罩 · Pyro insectoid spider head',             grade: 'elite',     price: P(1, 55),     src: 'est', strangeMult: 4.5, unusualBaseKeys: 45, canUnusual: true },
+          { name: "Dead'er Alive",           zh: '死活不论战甲',     desc: '侦察兵废土科幻护肩胸甲 · Scout wasteland sci-fi armor',           grade: 'assassin',  price: P(0, 68),     src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,  canUnusual: false },
+          { name: "Crusader's Getup",        zh: '十字军披风战甲',   desc: '火焰兵中世纪骑士罩袍披风 · Pyro medieval crusader surcoat',       grade: 'assassin',  price: P(0, 52),     src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Grim Tweeter',            zh: '阴森乌鸦宠物',     desc: '爆破手肩头死神兜帽乌鸦 · Demoman shoulder grim raven',            grade: 'assassin',  price: P(0, 42),     src: 'est', strangeMult: 4.5, unusualBaseKeys: 0,  canUnusual: false },
+          { name: "Neptune's Nightmare",     zh: '海王星噩梦头盔',   desc: '火焰兵复古深海铜制潜水盔 · Pyro vintage deep-sea diving helm',    grade: 'commando',  price: P(0, 32),     src: 'est', strangeMult: 4.5, unusualBaseKeys: 30, canUnusual: true },
+          { name: "Death Racer's Helmet",    zh: '死亡赛车手头盔',   desc: '侦察兵复古涂装机车头盔 · Scout stunt racer helmet',               grade: 'commando',  price: P(0, 26),     src: 'est', strangeMult: 4.5, unusualBaseKeys: 28, canUnusual: true },
+          { name: 'Duck Billed Hatypus',     zh: '鸭嘴兽帽',         desc: '全职业可爱鸭嘴兽连帽头饰 · All-class platypus hood hat',          grade: 'commando',  price: P(0, 28),     src: 'est', strangeMult: 4.5, unusualBaseKeys: 26, canUnusual: true },
+          { name: 'Iron Lung',               zh: '钢铁之肺',         desc: '工程师废土蒸汽朋克呼吸器 · Engineer steampunk iron respirator',   grade: 'commando',  price: P(0, 22),     src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'El Caballero',            zh: '墨西哥骑士外套',   desc: '爆破手亡灵节绣花西装 · Demoman Day of the Dead jacket',           grade: 'commando',  price: P(0, 20),     src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: "B'aaarrgh-n-Bicorne",     zh: '海盗双角帽',       desc: '爆破手经典骷髅海盗船长帽 · Demoman pirate bicorne hat',           grade: 'commando',  price: P(0, 18),     src: 'est', strangeMult: 4.0, unusualBaseKeys: 22, canUnusual: true },
+          { name: 'Thrilling Tracksuit',     zh: '颤栗运动外套',     desc: '侦察兵迈克尔杰克逊风红夹克 · Scout Thriller-inspired jacket',     grade: 'mercenary', price: P(0, 57.33),  src: 'stn', strangeMult: 3.5, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Prehistoric Pullover',    zh: '史前恐龙连帽',     desc: '全职业超可爱恐龙张嘴头套 · All-class cute dinosaur hood',         grade: 'mercenary', price: P(0, 35),     src: 'est', strangeMult: 4.5, unusualBaseKeys: 38, canUnusual: true },
+          { name: 'The Hellmet',             zh: '地狱战盔',         desc: '士兵骷髅恶魔角军盔 · Soldier horned skull war helmet',            grade: 'mercenary', price: P(0, 12),     src: 'est', strangeMult: 4.0, unusualBaseKeys: 22, canUnusual: true },
+          { name: 'Smokey Sombrero',         zh: '烟熏阔边草帽',     desc: '爆破手墨西哥亡灵节宽边帽 · Demoman Mexican sombrero',             grade: 'mercenary', price: P(0, 10),     src: 'est', strangeMult: 4.0, unusualBaseKeys: 20, canUnusual: true },
+          { name: 'The Face of Mercy',       zh: '仁慈面罩',         desc: '医生复古外科防毒面具 · Medic vintage surgical mask',              grade: 'mercenary', price: P(0, 10),     src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'El Patron',               zh: '教父胡须',         desc: '爆破手墨西哥骑士八字胡 · Demoman Mexican mustache',               grade: 'mercenary', price: P(0, 9.0),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: 'Roboot',                  zh: '机械铁靴',         desc: '工程师赛博机械金属义肢靴 · Engineer robotic metal boots',         grade: 'mercenary', price: P(0, 8.0),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false },
+          { name: "B'aaarrgh-n-Britches",    zh: '海盗短裤长靴',     desc: '爆破手海盗风格条纹裤与靴 · Demoman pirate breeches & boots',      grade: 'mercenary', price: P(0, 8.0),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 0,  canUnusual: false }
+        ]
+      },
+      {
+        id: 'summer_2023_wp',
+        series: 141,
+        nameZh: '2023 夏季战绘箱 (含阵营勤务)',
+        nameEn: 'Summer 2023 War Paint Case',
+        keyNameEn: 'Summer 2023 War Paint Key',
+        type: 'warpaint',
+        tagText: '人气战绘箱',
+        tagClass: 'wp',
+        casePrice: P(0, 1.33),
+        casePriceSrc: 'stn',
+        stnKeyPrice: P(1, 46.77),
+        stnKeySrc: 'stn',
+        nativeEffectLabel: '战绘特效 (炽热/同位素/极寒)',
+        effects: WARPAINT_EFFECTS,
+        rosterNote: '完整 10/10 款社区战绘 · 累计开箱量最高的战绘箱，含 Team Serviced (阵营勤务)',
+        exclusiveBonusLabel: null,
+        exclusiveBonuses: [],
+        items: [
+          { name: 'Sky Stallion War Paint',       zh: '天马空战 战绘',   desc: '复古二战战机鲨鱼嘴金属涂装 · Vintage fighter-plane War Paint',     grade: 'elite',     price: P(0, 37.88), src: 'stn', strangeMult: 3.8, unusualBaseKeys: 55, canUnusual: true },
+          { name: 'Business Class War Paint',     zh: '商务舱 战绘',     desc: '黑金条纹高贵商务风涂装 · Sleek black-and-gold suit War Paint',     grade: 'assassin',  price: P(0, 14),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 32, canUnusual: true },
+          { name: 'Deadly Dragon War Paint',      zh: '致命巨龙 战绘',   desc: '东方青龙祥云金边涂装 · Eastern dragon & gold trim War Paint',      grade: 'assassin',  price: P(0, 9.77),  src: 'stn', strangeMult: 4.5, unusualBaseKeys: 30, canUnusual: true },
+          { name: 'Warborn War Paint',            zh: '战火重生 战绘',   desc: '战术迷彩金属磨砂涂装 · Tactical brushed camo War Paint',           grade: 'commando',  price: P(0, 12),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 26, canUnusual: true },
+          { name: 'Mechanized Monster War Paint', zh: '机械巨兽 战绘',   desc: '工业黄黑警示装甲涂装 · Industrial mech armor War Paint',           grade: 'commando',  price: P(0, 10),    src: 'est', strangeMult: 4.0, unusualBaseKeys: 25, canUnusual: true },
+          { name: 'Steel Brushed War Paint',      zh: '拉丝精钢 战绘',   desc: '极简哑光拉丝金属涂装 · Clean brushed steel metallic War Paint',    grade: 'commando',  price: P(0, 8.5),   src: 'est', strangeMult: 4.5, unusualBaseKeys: 24, canUnusual: true },
+          { name: 'Secretly Serviced War Paint',  zh: '秘密勤务 战绘',   desc: '深色特工质感极简涂装 · Dark covert operative War Paint',           grade: 'mercenary', price: P(0, 18),    src: 'est', strangeMult: 4.5, unusualBaseKeys: 26, canUnusual: true, note: '崭新出厂溢价明显，FT 为基准' },
+          { name: 'Team Serviced War Paint',      zh: '阵营勤务 战绘',   desc: '纯正红蓝阵营质感涂装 · Crisp RED/BLU team-colored War Paint',      grade: 'mercenary', price: P(0, 4.11),  src: 'stn', strangeMult: 5.5, unusualBaseKeys: 24, canUnusual: true },
+          { name: 'Bomb Carrier War Paint',       zh: '运弹车 战绘',     desc: '推车模式炸弹警示条涂装 · Payload bomb-cart stripe War Paint',      grade: 'mercenary', price: P(0, 4.0),   src: 'stn', strangePrice: P(1, 16.44), unusualBaseKeys: 22, canUnusual: true, note: 'Strange STN ~1K 16.44r' },
+          { name: 'Pacific Peacemaker War Paint', zh: '太平洋维和者 战绘', desc: '热带海军迷彩与军徽涂装 · Pacific naval camo War Paint',          grade: 'mercenary', price: P(0, 4.5),   src: 'est', strangeMult: 4.0, unusualBaseKeys: 18, canUnusual: true }
+        ]
+      }
+    ];
+
+    // 建立全物品中英双语索引（兼容旧存档自动补齐中文名与说明）
+    const ITEM_META_INDEX = new Map();
+    CASES.forEach(c => {
+      c.items.forEach(i => ITEM_META_INDEX.set(i.name, { zh: i.zh, desc: i.desc }));
+      (c.exclusiveBonuses || []).forEach(b => ITEM_META_INDEX.set(b.name, { zh: b.zh, desc: b.desc }));
+    });
+    PAINT_CANS.forEach(x => ITEM_META_INDEX.set(x.name, { zh: x.zh, desc: x.desc }));
+    STRANGE_PARTS.forEach(x => ITEM_META_INDEX.set(x.name, { zh: x.zh, desc: x.desc }));
+    UNUSUALIFIER_TAUNTS.forEach(x => ITEM_META_INDEX.set(x.name, { zh: x.zh, desc: x.desc }));
+    ITEM_META_INDEX.set('Tour of Duty Ticket', { zh: 'MvM 执勤门票', desc: '曼恩对战机器付费任务门票 · Mann vs. Machine ticket' });
+    ITEM_META_INDEX.set('Strange Count Transfer Tool', { zh: '奇异计数转移工具', desc: '在同款奇异物品间转移计数 · Transfers Strange counts' });
+    ITEM_META_INDEX.set('Name Tag', { zh: '名称标签', desc: '自定义任意物品名称 · Renames any TF2 item' });
+    ITEM_META_INDEX.set('Description Tag', { zh: '描述标签', desc: '自定义任意物品描述 · Edits item description' });
+    ITEM_META_INDEX.set('Backpack Expander', { zh: '背包扩充器', desc: '永久增加 100 格背包空间 · Adds 100 backpack slots' });
+    ITEM_META_INDEX.set('Gift Wrap', { zh: '礼品包装纸', desc: '打包物品以赠送给其他玩家 · Wraps an item as a gift' });
+    ITEM_META_INDEX.set('Dueling Mini-Game', { zh: '决斗小游戏', desc: '向对手发起 5 次单局决斗挑战 · 5-use duel challenge' });
+    ITEM_META_INDEX.set('Giftapult', { zh: '礼物弹射器', desc: '随机将包装礼物送给在线玩家 · Sends item to a random player' });
+    ITEM_META_INDEX.set('Decal Tool', { zh: '贴图工具', desc: '为徽章/告示牌贴上自定义图片 · Applies custom decal image' });
+
+    function getItemMeta(name, fallbackZh = '', fallbackDesc = '') {
+      const hit = ITEM_META_INDEX.get(name);
+      return {
+        zh: (hit && hit.zh) || fallbackZh || name,
+        desc: (hit && hit.desc) || fallbackDesc || ''
+      };
+    }
+
+    // ===== 状态与持久化（兼容 v2 / v2.1 / v2.2 存档）=====
+    const STORAGE_KEY = 'tf2_evergreen_sim_v2';
+    let state = {
+      activeCaseId: 'summer_2026_wp',
+      costMode: 'stn',
+      keyRef: 83.0,
+      keyCny: 11.5,
+      keyUsd: 1.67,
+      smissmasActive: true,
+      showImages: true,
+      skipAnim: false,
+      soundOn: true,
+      customPrices: {},
+      history: []
+    };
+    let isRolling = false;
+    let audioCtx = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+        if (!CASES.some(c => c.id === state.activeCaseId)) {
+          state.activeCaseId = CASES[0].id;
+        }
+      } catch (e) {}
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // ===== 动态汇率核心函数 =====
+    function toRef(spec) {
+      if (typeof spec === 'number') return spec;
+      const kr = state.keyRef || 83;
+      return (spec.k || 0) * kr + (spec.r || 0);
+    }
+
+    function getStoreKeySpec() {
+      const k = STORE_KEY_USD / (state.keyUsd || 1.67);
+      return P(k, 0);
+    }
+
+    function getCaseKeySpec(caseObj, mode = state.costMode) {
+      if (mode === 'store' && !caseObj.storeRetired) return getStoreKeySpec();
+      return caseObj.stnKeyPrice;
+    }
+
+    function getCaseTotalCostSpec(caseObj, mode = state.costMode) {
+      const keySpec = getCaseKeySpec(caseObj, mode);
+      return P((caseObj.casePrice.k || 0) + (keySpec.k || 0), (caseObj.casePrice.r || 0) + (keySpec.r || 0));
+    }
+
+    function getItemBaseRef(item) {
+      if (state.customPrices[item.name] !== undefined) return Number(state.customPrices[item.name]);
+      return toRef(item.price);
+    }
+
+    function refToKeys(ref) { return ref / (state.keyRef || 83); }
+    function refToCny(ref) { return refToKeys(ref) * (state.keyCny || 11.5); }
+
+    function formatRef(ref) {
+      const kr = state.keyRef || 83;
+      if (Math.abs(ref) >= kr) {
+        const sign = ref < 0 ? '-' : '';
+        const abs = Math.abs(ref);
+        const k = Math.floor(abs / kr);
+        const r = (abs - k * kr).toFixed(2);
+        return `${sign}${k} Key ${r} ref`;
+      }
+      return `${ref.toFixed(2)} ref`;
+    }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function buildLinks(name, quality = 'Unique') {
+      const stnName = name.replace(/ /g, '+').replace(/['"#%&]/g, m => encodeURIComponent(m));
+      const bpQuality = quality === 'Unusual' ? 'Unusual' : quality === 'Strange' ? 'Strange' : 'Unique';
+      const wikiSlug = name.replace(/ War Paint$/, '').replace(/^The /, '').replace(/^Taunt:\s*/, '').replace(/ /g, '_');
+      return {
+        stn: `https://stntrading.eu/item/tf2/${stnName}`,
+        bp: `https://backpack.tf/stats/${bpQuality}/${encodeURIComponent(name)}/Tradable/Craftable`,
+        wiki: `https://wiki.teamfortress.com/wiki/${encodeURIComponent(wikiSlug)}/zh-hans`
+      };
+    }
+
+    // ===== 音效 =====
+    function playTone(freq, dur, type = 'triangle', vol = 0.05) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function playUnboxFanfare(drop) {
+      const hasUnusualifier = (drop.bonuses || []).some(b => b.kind === 'unusualifier');
+      if (drop.unusual || hasUnusualifier) {
+        [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => playTone(f, 0.36, 'sine', 0.08), i * 85));
+      } else if (drop.grade === 'elite') {
+        [440, 554, 659, 880].forEach((f, i) => setTimeout(() => playTone(f, 0.28, 'triangle', 0.07), i * 75));
+      } else if (drop.grade === 'assassin' || (drop.bonuses || []).length > 0) {
+        [392, 494, 587].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.06), i * 65));
+      } else {
+        playTone(320, 0.14, 'triangle', 0.045);
+      }
+    }
+
+    function getActiveCase() {
+      return CASES.find(c => c.id === state.activeCaseId) || CASES[0];
+    }
+
+    function pickWeighted(list, weightFn) {
+      const total = list.reduce((s, x) => s + weightFn(x), 0);
+      let r = Math.random() * total;
+      for (const x of list) {
+        r -= weightFn(x);
+        if (r <= 0) return x;
+      }
+      return list[list.length - 1];
+    }
+
+    // ===== 单次开箱逻辑（支持战绘磨损分档 STN 实价）=====
+    function rollSingle(caseObj) {
+      const isUnusual = Math.random() < UNUSUAL_CHANCE;
+      const isStrange = Math.random() < STRANGE_CHANCE;
+
+      let chosenItem;
+      if (isUnusual) {
+        const eligible = caseObj.items.filter(i => i.canUnusual);
+        const pool = eligible.length ? eligible : caseObj.items;
+        chosenItem = pickWeighted(pool, x => GRADE_INFO[x.grade].weight);
+      } else {
+        const grades = Object.keys(GRADE_INFO).filter(g => caseObj.items.some(i => i.grade === g));
+        const g = pickWeighted(grades, x => GRADE_INFO[x].weight);
+        const bucket = caseObj.items.filter(i => i.grade === g);
+        chosenItem = bucket[Math.floor(Math.random() * bucket.length)];
+      }
+
+      const wear = caseObj.type === 'warpaint' ? pickWeighted(WEARS, w => w.weight) : null;
+
+      let effect = null;
+      if (isUnusual) {
+        const pool = (caseObj.type === 'cosmetic' && state.smissmasActive)
+          ? SMISSMAS_2026_EFFECTS
+          : caseObj.effects;
+        effect = pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      const hasCustom = state.customPrices[chosenItem.name] !== undefined;
+      const exactWearPrice = (!hasCustom && wear && chosenItem.wearPrices && chosenItem.wearPrices[wear.name])
+        ? chosenItem.wearPrices[wear.name]
+        : null;
+
+      let mainValSpec;
+      let priceSrc = hasCustom ? 'cust' : chosenItem.src;
+      const wearMult = wear ? wear.mult : 1;
+
+      if (isUnusual) {
+        const baseK = chosenItem.unusualBaseKeys || 20;
+        const fxMult = (state.smissmasActive && caseObj.type === 'cosmetic')
+          ? 1.25
+          : (EFFECT_TIER_MULT[effect] || 1.0);
+        const wpWearMult = wear ? (0.55 + wear.mult * 0.45) : 1;
+        const totalKeys = baseK * fxMult * wpWearMult * (isStrange ? 1.6 : 1);
+        mainValSpec = P(totalKeys, 0);
+        priceSrc = 'est';
+      } else if (isStrange) {
+        if (chosenItem.strangePrice && !hasCustom) {
+          mainValSpec = P((chosenItem.strangePrice.k || 0) * wearMult, (chosenItem.strangePrice.r || 0) * wearMult);
+          priceSrc = 'stn';
+        } else if (exactWearPrice) {
+          const sMult = chosenItem.strangeMult || 4.0;
+          mainValSpec = P((exactWearPrice.k || 0) * sMult, (exactWearPrice.r || 0) * sMult);
+          priceSrc = 'est';
+        } else {
+          const mult = (chosenItem.strangeMult || 4.0) * wearMult;
+          if (hasCustom) {
+            mainValSpec = P(0, Number(state.customPrices[chosenItem.name]) * mult);
+          } else {
+            mainValSpec = P((chosenItem.price.k || 0) * mult, (chosenItem.price.r || 0) * mult);
+            priceSrc = 'est';
+          }
+        }
+      } else {
+        if (hasCustom) {
+          mainValSpec = P(0, Number(state.customPrices[chosenItem.name]) * wearMult);
+        } else if (exactWearPrice) {
+          mainValSpec = P(exactWearPrice.k || 0, exactWearPrice.r || 0);
+          priceSrc = 'stn';
+        } else {
+          mainValSpec = P((chosenItem.price.k || 0) * wearMult, (chosenItem.price.r || 0) * wearMult);
+        }
+      }
+
+      const bonuses = [];
+      if (caseObj.exclusiveBonuses && caseObj.exclusiveBonuses.length > 0 && Math.random() < EXCL_BONUS_CHANCE) {
+        const eb = caseObj.exclusiveBonuses[Math.floor(Math.random() * caseObj.exclusiveBonuses.length)];
+        bonuses.push({ name: eb.name, zh: eb.zh, desc: eb.desc, kind: 'exclusive', valSpec: eb.price });
+      }
+
+      let rBonus = Math.random();
+      for (const entry of GLOBAL_BONUS_TABLE) {
+        rBonus -= entry.chance;
+        if (rBonus <= 0) {
+          const gd = entry.getDrop();
+          bonuses.push({
+            name: gd.name,
+            searchName: gd.searchName || gd.name,
+            zh: gd.zh,
+            desc: gd.desc,
+            kind: gd.kind,
+            valSpec: gd.price
+          });
+          break;
+        }
+      }
+
+      return {
+        id: Date.now() + Math.random(),
+        caseId: caseObj.id,
+        caseZh: caseObj.nameZh,
+        itemType: caseObj.type === 'warpaint' ? 'warpaint' : 'item',
+        name: chosenItem.name,
+        zh: chosenItem.zh,
+        desc: chosenItem.desc,
+        grade: chosenItem.grade,
+        strange: isStrange,
+        unusual: isUnusual,
+        effect,
+        wear,
+        priceSrc,
+        mainValSpec,
+        bonuses,
+        costSpec: getCaseTotalCostSpec(caseObj, state.costMode),
+        costModeAtRoll: state.costMode,
+        time: new Date().toLocaleTimeString('zh-CN', { hour12: false })
+      };
+    }
+
+    function getDropTotalRef(d) {
+      const mainRef = toRef(d.mainValSpec);
+      const bonusRef = (d.bonuses || []).reduce((s, b) => s + toRef(b.valSpec), 0);
+      return mainRef + bonusRef;
+    }
+
+    function displayNameEn(d) {
+      const parts = [];
+      if (d.strange) parts.push('Strange');
+      if (d.unusual) parts.push('Unusual');
+      parts.push(d.name);
+      if (d.wear) parts.push(`(${d.wear.name})`);
+      return parts.join(' ');
+    }
+
+    function displayNameZh(d) {
+      const meta = getItemMeta(d.name, d.zh, d.desc);
+      const prefix = [];
+      if (d.strange) prefix.push('奇异');
+      if (d.unusual) prefix.push('稀有');
+      const head = prefix.length ? prefix.join('·') + ' ' : '';
+      const wearPart = d.wear ? ` (${d.wear.zh})` : '';
+      return `${head}${meta.zh}${wearPart}`;
+    }
+
+    function makeCardEl(drop) {
+      const div = document.createElement('div');
+      const meta = getItemMeta(drop.name, drop.zh, drop.desc);
+      const kind = drop.itemType || (drop.name.endsWith(' War Paint') ? 'warpaint' : 'item');
+      const textOnlyClass = !state.showImages ? ' card-text-mode' : '';
+      div.className = `r-card grade-${drop.grade}${drop.unusual ? ' is-unusual' : ''}${drop.strange ? ' is-strange' : ''}${textOnlyClass}`;
+      const gInfo = GRADE_INFO[drop.grade];
+      const badgeColor = drop.unusual ? '#d09cff' : drop.strange ? '#ff9955' : gInfo.color;
+      const badgeText = drop.unusual ? `★ 稀有 · ${gInfo.label}` : drop.strange ? `奇异 · ${gInfo.label}` : gInfo.label;
+
+      div.innerHTML = `
+        <div class="r-grade-label" style="color:${badgeColor}">${badgeText}</div>
+        <div class="r-thumb-wrap">
+          ${thumbMarkup(drop.name, kind, 'thumb-roll')}
+        </div>
+        <div class="r-title-zh" title="${escHtml(meta.zh)}">${escHtml(meta.zh)}</div>
+        <div class="r-title-en" title="${escHtml(drop.name)}">${escHtml(drop.name)}</div>
+        <div class="r-sub">${escHtml(drop.effect ? '★ ' + formatEffectBi(drop.effect) : (drop.wear ? `${drop.wear.zh} · ${drop.wear.name}` : formatRef(toRef(drop.mainValSpec))))}</div>
+      `;
+      return div;
+    }
+
+    // ===== 渲染模块 =====
+    function renderCostModeUI() {
+      document.getElementById('modeStoreBtn').classList.toggle('active', state.costMode === 'store');
+      document.getElementById('modeStnBtn').classList.toggle('active', state.costMode === 'stn');
+      const storeKeyRef = toRef(getStoreKeySpec());
+      const storeKeyK = refToKeys(storeKeyRef);
+      const storeKeyCny = refToCny(storeKeyRef);
+      document.getElementById('costModeSummary').textContent = state.costMode === 'store'
+        ? `当前模式：曼恩商店直购专属钥匙 ($2.49 ≈ ${storeKeyK.toFixed(2)} Key / ${storeKeyRef.toFixed(1)} ref / ¥${storeKeyCny.toFixed(1)}) + STN 空箱价（绝版钥匙自动按市场价）`
+        : `当前模式：STN 现货换专属钥匙 + STN 空箱价（随右上角 1 Key = ${state.keyRef} ref 实时折算）`;
+    }
+
+    function renderCases() {
+      const grid = document.getElementById('caseGrid');
+      grid.innerHTML = '';
+      CASES.forEach(c => {
+        const card = document.createElement('div');
+        card.className = `case-card${c.id === state.activeCaseId ? ' active' : ''}`;
+        const caseRef = toRef(c.casePrice);
+        const totalRef = toRef(getCaseTotalCostSpec(c, state.costMode));
+        const borderCol = c.tagClass === 'hw' ? '#8d53b8' : c.tagClass === 'wp' ? '#4697c9' : c.tagClass === 'inv' ? '#3cb371' : c.tagClass === 'hot' ? '#e57350' : '#8c6d46';
+        card.innerHTML = `
+          <div class="case-main-row">
+            ${thumbMarkup(c.nameEn, 'case', 'thumb-case', borderCol, `#${c.series}`)}
+            <div class="case-text-col">
+              <div class="case-top">
+                <span>#${c.series} · ${c.items.length} 件</span>
+                <span class="case-tag ${c.tagClass}">${c.tagText}</span>
+              </div>
+              <div class="case-name-zh" title="${escHtml(c.nameZh)}">${escHtml(c.nameZh)}</div>
+              <div class="case-name-en" title="${escHtml(c.nameEn)}">${escHtml(c.nameEn)}</div>
+            </div>
+          </div>
+          <div class="case-meta">
+            <span>空箱: ${formatRef(caseRef)}</span>
+            <span class="price-ref">${refToKeys(totalRef).toFixed(2)} Key · ¥${refToCny(totalRef).toFixed(1)}/次</span>
+          </div>
+        `;
+        card.onclick = () => {
+          if (isRolling) return;
+          state.activeCaseId = c.id;
+          saveState();
+          renderCases();
+          renderStageInfo();
+          renderContentsTable();
+          renderPoolsTab();
+          seedRoulettePreview();
+          prewarmCaseImages(c);
+        };
+        grid.appendChild(card);
+      });
+      hydrateWikiImages(grid);
+    }
+
+    function renderStageInfo() {
+      const c = getActiveCase();
+      const thumbHolder = document.getElementById('stageCaseThumb');
+      const borderCol = c.tagClass === 'hw' ? '#a768d6' : c.tagClass === 'wp' ? '#58b4eb' : c.tagClass === 'inv' ? '#52d694' : c.tagClass === 'hot' ? '#ff8a65' : '#d4a24c';
+      thumbHolder.innerHTML = thumbMarkup(c.nameEn, 'case', 'thumb-stage', borderCol, `#${c.series}`);
+      hydrateWikiImages(thumbHolder);
+
+      document.getElementById('activeCaseTitle').textContent = `${c.nameZh} · ${c.nameEn} (#${c.series})`;
+      document.getElementById('activeCaseDesc').textContent = c.rosterNote;
+
+      const caseRef = toRef(c.casePrice);
+      const stnKeyRef = toRef(c.stnKeyPrice);
+      const storeKeyRef = toRef(getStoreKeySpec());
+      const activeTotalRef = toRef(getCaseTotalCostSpec(c, state.costMode));
+
+      let tipHtml;
+      if (c.storeRetired) {
+        tipHtml = `<span class="cost-pill warn">绝版提示：${escHtml(c.keyNameEn)} 已从曼恩商店下架，仅能通过市场/STN 购买（估约 ${formatRef(stnKeyRef)}）</span>`;
+      } else {
+        const diffRef = stnKeyRef - storeKeyRef;
+        const tipText = Math.abs(diffRef) < 2
+          ? '两种买钥匙方式成本基本持平'
+          : diffRef > 0
+          ? `省钱提示：商店直买 $2.49 比 STN 换钥匙便宜约 ${formatRef(diffRef)} (¥${refToCny(diffRef).toFixed(1)})`
+          : `省钱提示：STN 换钥匙比商店直买 $2.49 便宜约 ${formatRef(-diffRef)} (¥${refToCny(-diffRef).toFixed(1)})`;
+        tipHtml = `<span class="cost-pill tip">${tipText}</span>`;
+      }
+
+      document.getElementById('costStrip').innerHTML = `
+        <span class="cost-pill">空箱: <strong>${formatRef(caseRef)}</strong></span>
+        <span class="cost-pill">STN/市场钥匙: <strong>${formatRef(stnKeyRef)}</strong></span>
+        <span class="cost-pill">商店钥匙 ($2.49): <strong>${c.storeRetired ? '已下架' : formatRef(storeKeyRef)}</strong></span>
+        <span class="cost-pill">当前单次总成本: <strong style="color:var(--gold)">${formatRef(activeTotalRef)} (¥${refToCny(activeTotalRef).toFixed(1)})</strong></span>
+        ${tipHtml}
+      `;
+
+      const cLinks = buildLinks(c.nameEn, 'Unique');
+      const kLinks = buildLinks(c.keyNameEn, 'Unique');
+      document.getElementById('activeCaseLinks').innerHTML = `
+        <a class="ext-link" href="${cLinks.stn}" target="_blank" rel="noopener">STN 查箱子 ↗</a>
+        <a class="ext-link" href="${kLinks.stn}" target="_blank" rel="noopener">STN 查钥匙 ↗</a>
+        <a class="ext-link" href="${cLinks.bp}" target="_blank" rel="noopener">BP 查箱子 ↗</a>
+        <a class="ext-link" href="${cLinks.wiki}" target="_blank" rel="noopener">Wiki ↗</a>
+      `;
+    }
+
+    function seedRoulettePreview() {
+      const c = getActiveCase();
+      const track = document.getElementById('rouletteTrack');
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(0px)';
+      track.innerHTML = '';
+      for (let i = 0; i < 16; i++) track.appendChild(makeCardEl(rollSingle(c)));
+      hydrateWikiImages(track);
+    }
+
+    function showResultBanner(drop) {
+      const banner = document.getElementById('resultBanner');
+      const gInfo = GRADE_INFO[drop.grade];
+      const meta = getItemMeta(drop.name, drop.zh, drop.desc);
+      const accent = drop.unusual ? '#a464e0' : drop.strange ? '#df7a3b' : gInfo.color;
+      banner.style.borderLeftColor = accent;
+      banner.classList.add('show');
+
+      const kind = drop.itemType || (drop.name.endsWith(' War Paint') ? 'warpaint' : 'item');
+      document.getElementById('resThumbWrap').innerHTML = thumbMarkup(drop.name, kind, 'thumb-banner', accent);
+
+      const nameEl = document.getElementById('resName');
+      nameEl.style.color = drop.unusual ? '#d8a9ff' : drop.strange ? '#ff9f59' : gInfo.color;
+      nameEl.textContent = displayNameZh(drop) + (drop.effect ? ` · ★ ${formatEffectBi(drop.effect)}` : '');
+
+      document.getElementById('resEnSub').textContent = displayNameEn(drop);
+      document.getElementById('resDesc').textContent = meta.desc || '';
+
+      const mainRef = toRef(drop.mainValSpec);
+      const totalRef = getDropTotalRef(drop);
+      const costRef = toRef(drop.costSpec);
+      const profit = totalRef - costRef;
+      const pCls = profit >= 0 ? 'pos' : 'neg';
+      const srcLabel = drop.priceSrc === 'stn'
+        ? '<span class="src-badge src-stn">STN</span>'
+        : drop.priceSrc === 'cust'
+        ? '<span class="src-badge src-cust">自定</span>'
+        : '<span class="src-badge src-est">估算</span>';
+
+      document.getElementById('resMeta').innerHTML = `
+        <span>${gInfo.label} (${gInfo.en})</span>
+        <span>主物品: <strong>${formatRef(mainRef)}</strong> (¥${refToCny(mainRef).toFixed(2)})${srcLabel}</span>
+        <span>本抽成本: ${formatRef(costRef)}</span>
+        <span class="${pCls}">净盈亏: ${profit >= 0 ? '+' : ''}${formatRef(profit)}</span>
+      `;
+
+      const q = drop.unusual ? 'Unusual' : drop.strange ? 'Strange' : 'Unique';
+      const links = buildLinks(drop.name, q);
+      document.getElementById('resLinks').innerHTML = `
+        <a class="ext-link" href="${links.stn}" target="_blank" rel="noopener">STN ↗</a>
+        <a class="ext-link" href="${links.bp}" target="_blank" rel="noopener">Backpack.tf ↗</a>
+        <a class="ext-link" href="${links.wiki}" target="_blank" rel="noopener">Wiki ↗</a>
+      `;
+
+      const bonusBox = document.getElementById('resBonusBox');
+      if (drop.bonuses && drop.bonuses.length > 0) {
+        bonusBox.style.display = 'flex';
+        bonusBox.innerHTML = drop.bonuses.map(b => {
+          const bMeta = getItemMeta(b.name, b.zh, b.desc);
+          const bRef = toRef(b.valSpec);
+          const bl = buildLinks(b.searchName || b.name, b.kind === 'unusualifier' ? 'Unusual' : 'Unique');
+          const tag = b.kind === 'exclusive' ? '箱子专属额外掉落' : b.kind === 'unusualifier' ? '★ 稀有额外掉落' : '通用额外掉落';
+          const bKind = b.kind === 'unusualifier' ? 'unusualifier' : 'item';
+          return `
+            <div class="bonus-row">
+              <span class="bonus-left">
+                ${thumbMarkup(b.name, bKind, 'thumb-mini', '#d4ad37')}
+                <span class="src-badge src-bonus">${tag}</span>
+                <span>
+                  <strong style="color:#ffe47a;">${escHtml(bMeta.zh)}</strong>
+                  <span style="color:#d6c8b4;">(${escHtml(b.name)})</span>
+                  ${bMeta.desc ? `<div style="font-size:10.5px;color:var(--muted);">${escHtml(bMeta.desc)}</div>` : ''}
+                </span>
+              </span>
+              <span>估价 <strong>${formatRef(bRef)}</strong> (¥${refToCny(bRef).toFixed(1)}) <a class="ext-link" href="${bl.stn}" target="_blank" rel="noopener" style="margin-left:6px;">STN ↗</a></span>
+            </div>
+          `;
+        }).join('');
+      } else {
+        bonusBox.style.display = 'none';
+      }
+
+      hydrateWikiImages(banner);
+    }
+
+    function renderStats() {
+      const h = state.history;
+      const count = h.length;
+      const cost = h.reduce((s, d) => s + toRef(d.costSpec), 0);
+      const val = h.reduce((s, d) => s + getDropTotalRef(d), 0);
+      const profit = val - cost;
+      const roi = cost > 0 ? (val / cost) * 100 : 0;
+
+      const unusualCount = h.filter(d => d.unusual).length;
+      const strangeCount = h.filter(d => d.strange).length;
+      const bonusCount = h.reduce((s, d) => s + (d.bonuses ? d.bonuses.length : 0), 0);
+
+      document.getElementById('stCount').textContent = count;
+      document.getElementById('stExtraSummary').textContent = `稀有: ${unusualCount} · 奇异: ${strangeCount} · 额外掉落: ${bonusCount}`;
+
+      document.getElementById('stCost').textContent = formatRef(cost);
+      document.getElementById('stCostAlt').textContent = `${refToKeys(cost).toFixed(2)} Key / ¥${refToCny(cost).toFixed(1)}`;
+      document.getElementById('stValue').textContent = formatRef(val);
+      document.getElementById('stValueAlt').textContent = `${refToKeys(val).toFixed(2)} Key / ¥${refToCny(val).toFixed(1)}`;
+
+      const pEl = document.getElementById('stProfit');
+      pEl.textContent = `${profit >= 0 ? '+' : ''}${formatRef(profit)}`;
+      pEl.className = `stat-value ${profit >= 0 ? 'pos' : 'neg'}`;
+      document.getElementById('stRoi').textContent = count > 0 ? `回报率 ROI: ${roi.toFixed(1)}%` : 'ROI: —';
+
+      const gc = { mercenary: 0, commando: 0, assassin: 0, elite: 0 };
+      h.forEach(d => { gc[d.grade] = (gc[d.grade] || 0) + 1; });
+      document.getElementById('gradePills').innerHTML = Object.entries(GRADE_INFO).map(([k, info]) =>
+        `<span class="pill"><span class="dot" style="background:${info.color}"></span>${info.label}: <strong>${gc[k]}</strong></span>`
+      ).join('')
+        + `<span class="pill"><span class="dot" style="background:var(--q-unusual)"></span>稀有: <strong>${unusualCount}</strong></span>`
+        + `<span class="pill"><span class="dot" style="background:var(--q-strange)"></span>奇异: <strong>${strangeCount}</strong></span>`
+        + `<span class="pill"><span class="dot" style="background:var(--q-bonus)"></span>额外掉落: <strong>${bonusCount}</strong></span>`;
+    }
+
+    function renderInventory() {
+      const filter = document.getElementById('invFilter').value;
+      const sort = document.getElementById('invSort').value;
+      let list = [...state.history];
+      if (filter === 'unusual') list = list.filter(d => d.unusual);
+      if (filter === 'strange') list = list.filter(d => d.strange);
+      if (filter === 'bonus') list = list.filter(d => d.bonuses && d.bonuses.length > 0);
+      if (filter === 'high') list = list.filter(d => getDropTotalRef(d) >= (state.keyRef || 83));
+      if (sort === 'value') list.sort((a, b) => getDropTotalRef(b) - getDropTotalRef(a));
+
+      const body = document.getElementById('invBody');
+      const empty = document.getElementById('invEmpty');
+      if (!list.length) {
+        body.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+      body.innerHTML = list.slice(0, 200).map(d => {
+        const g = GRADE_INFO[d.grade];
+        const meta = getItemMeta(d.name, d.zh, d.desc);
+        const q = d.unusual ? 'Unusual' : d.strange ? 'Strange' : 'Unique';
+        const links = buildLinks(d.name, q);
+        const nameColor = d.unusual ? '#d8a9ff' : d.strange ? '#ff9f59' : g.color;
+        const borderCol = d.unusual ? '#a464e0' : d.strange ? '#cf6a32' : g.color;
+        const kind = d.itemType || (d.name.endsWith(' War Paint') ? 'warpaint' : 'item');
+        const totalRef = getDropTotalRef(d);
+        const srcBadge = d.priceSrc === 'stn'
+          ? '<span class="src-badge src-stn">STN</span>'
+          : d.priceSrc === 'cust'
+          ? '<span class="src-badge src-cust">自定</span>'
+          : '<span class="src-badge src-est">估算</span>';
+
+        const bonusHtml = (d.bonuses || []).map(b => {
+          const bMeta = getItemMeta(b.name, b.zh, b.desc);
+          const bKind = b.kind === 'unusualifier' ? 'unusualifier' : 'item';
+          return `
+            <div class="bonus-inline">
+              ${thumbMarkup(b.name, bKind, 'thumb-mini', '#c8a232')}
+              <span>+ ${escHtml(bMeta.zh)} <span style="color:#d6c8b4;">(${escHtml(b.name)})</span> · ${formatRef(toRef(b.valSpec))}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <tr>
+            <td>
+              <div class="item-cell">
+                ${thumbMarkup(d.name, kind, 'thumb-row', borderCol)}
+                <div class="item-cell-info">
+                  <div style="color:${nameColor};font-weight:700;">${escHtml(displayNameZh(d))}</div>
+                  <div class="item-en-line">${escHtml(displayNameEn(d))}</div>
+                  ${meta.desc ? `<div class="item-desc-line">${escHtml(meta.desc)}</div>` : ''}
+                  ${d.effect ? `<div style="font-size:10.5px;color:#e3baff;margin-top:1px;">★ 特效 Effect: ${escHtml(formatEffectBi(d.effect))}</div>` : ''}
+                  ${bonusHtml}
+                </div>
+              </div>
+            </td>
+            <td style="color:var(--muted);">${escHtml(d.caseZh)}</td>
+            <td>
+              <div><span class="dot" style="background:${g.color};margin-right:4px;"></span>${g.label}</div>
+              <div style="font-size:10px;color:var(--muted);">${g.en}${d.wear ? ` · ${d.wear.zh} (${d.wear.name})` : ''}</div>
+            </td>
+            <td>
+              <strong>${formatRef(totalRef)}</strong>${srcBadge}
+              <div style="font-size:10px;color:var(--muted);">¥${refToCny(totalRef).toFixed(2)}</div>
+            </td>
+            <td>
+              <a class="ext-link" href="${links.stn}" target="_blank" rel="noopener">STN</a>
+              <a class="ext-link" href="${links.bp}" target="_blank" rel="noopener">BP</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      hydrateWikiImages(body);
+    }
+
+    function renderContentsTable() {
+      const c = getActiveCase();
+      const body = document.getElementById('contentsBody');
+      const kind = c.type === 'warpaint' ? 'warpaint' : 'item';
+      const order = { elite: 0, assassin: 1, commando: 2, mercenary: 3 };
+      const sorted = [...c.items].sort((a, b) => order[a.grade] - order[b.grade] || getItemBaseRef(b) - getItemBaseRef(a));
+
+      body.innerHTML = sorted.map(item => {
+        const g = GRADE_INFO[item.grade];
+        const baseRef = getItemBaseRef(item);
+        const isCust = state.customPrices[item.name] !== undefined;
+        const links = buildLinks(item.name, 'Unique');
+        const badge = isCust
+          ? '<span class="src-badge src-cust">已改价</span>'
+          : item.src === 'stn'
+          ? '<span class="src-badge src-stn">STN</span>'
+          : '<span class="src-badge src-est">估算</span>';
+        const keySpecNote = (!isCust && item.price.k > 0)
+          ? `<div style="font-size:10px;color:#9ed9ff;">动态锚定 ${item.price.k}K ${item.price.r}r</div>`
+          : '';
+        return `
+          <tr>
+            <td style="color:${g.color};font-weight:700;">
+              <div>${g.label}</div>
+              <div style="font-size:10px;color:var(--muted);font-weight:400;">${g.en}</div>
+            </td>
+            <td>
+              <div class="item-cell">
+                ${thumbMarkup(item.name, kind, 'thumb-row', g.color)}
+                <div class="item-cell-info">
+                  <div><strong>${escHtml(item.zh)}</strong> <span class="item-en-line">(${escHtml(item.name)})</span></div>
+                  <div class="item-desc-line">${escHtml(item.desc)}${!item.canUnusual ? ' · [无常规稀有]' : ''}</div>
+                  ${item.note ? `<div style="font-size:10px;color:#e8c776;">${escHtml(item.note)}</div>` : ''}
+                </div>
+              </div>
+            </td>
+            <td>
+              <input class="price-edit-input" type="number" step="0.1" min="0"
+                data-item="${escHtml(item.name)}" value="${baseRef.toFixed(2)}" /> ref
+              ${keySpecNote}
+            </td>
+            <td>${refToKeys(baseRef).toFixed(2)} Key<div style="font-size:10px;color:var(--muted);">¥${refToCny(baseRef).toFixed(2)}</div></td>
+            <td>${badge}</td>
+            <td>
+              <a class="ext-link" href="${links.stn}" target="_blank" rel="noopener">STN</a>
+              <a class="ext-link" href="${links.bp}" target="_blank" rel="noopener">BP</a>
+              <a class="ext-link" href="${links.wiki}" target="_blank" rel="noopener">Wiki</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      body.querySelectorAll('.price-edit-input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const name = inp.dataset.item;
+          const v = parseFloat(inp.value);
+          if (!isNaN(v) && v >= 0) {
+            state.customPrices[name] = v;
+            saveState();
+            renderContentsTable();
+          }
+        });
+      });
+
+      hydrateWikiImages(body);
+    }
+
+    function renderPoolsTab() {
+      const c = getActiveCase();
+      const box = document.getElementById('poolsContainer');
+      const usingSmissmas = c.type === 'cosmetic' && state.smissmasActive;
+
+      const fxHtml = usingSmissmas
+        ? `<div class="pool-card">
+             <h3><span>当前生效：2026 圣诞限时特效池</span><span>${SMISSMAS_2026_EFFECTS.length} 款</span></h3>
+             <p style="font-size:11px;color:var(--muted);margin-bottom:8px;">取消顶部「2026 圣诞池」勾选即可切回本箱原版特效池（${escHtml(c.nativeEffectLabel)}）。</p>
+             <div class="chip-list">${SMISSMAS_2026_EFFECTS.map(f => `<span class="fx-chip smissmas">★ ${escHtml(formatEffectBi(f))}</span>`).join('')}</div>
+           </div>`
+        : '';
+
+      const nativeChipClass = c.type === 'warpaint' ? 'wp' : c.tagClass === 'inv' ? 'inv' : '';
+      const nativeHtml = `
+        <div class="pool-card">
+          <h3><span>${usingSmissmas ? '本箱原版特效池（非活动期）' : '当前生效：本箱原版特效池'}</span><span>${escHtml(c.nativeEffectLabel)}</span></h3>
+          <div class="chip-list">${c.effects.map(f => `<span class="fx-chip ${nativeChipClass}">★ ${escHtml(formatEffectBi(f))}</span>`).join('')}</div>
+        </div>
+      `;
+
+      const exclHtml = c.exclusiveBonuses.length > 0
+        ? `<div class="pool-card">
+             <h3><span>本箱专属额外掉落 (Exclusive Bonus)</span><span>~10% 额外概率</span></h3>
+             <div class="chip-list">${c.exclusiveBonuses.map(b =>
+               `<span class="fx-chip excl" title="${escHtml(b.desc)}">${thumbMarkup(b.name, 'item', 'thumb-mini', '#b8862e')}<span>${escHtml(b.zh)} (${escHtml(b.name)}) · ${formatRef(toRef(b.price))}</span></span>`
+             ).join('')}</div>
+           </div>`
+        : `<div class="pool-card">
+             <h3><span>本箱专属额外掉落 (Exclusive Bonus)</span><span>无</span></h3>
+             <p style="font-size:12px;color:var(--muted);">该箱子没有专属额外饰品，但享有下方全部通用全局额外掉落池。</p>
+           </div>`;
+
+      const globalHtml = `
+        <div class="pool-card">
+          <h3><span>通用全局额外掉落池 (Case Global Bonus)</span><span>总计 ~29.2%</span></h3>
+          <div style="display:flex;flex-direction:column;gap:4px;font-size:11px;">
+            ${GLOBAL_BONUS_TABLE.map(g =>
+              `<div style="display:flex;justify-content:space-between;border-bottom:1px dashed rgba(75,63,52,0.5);padding:3px 0;gap:8px;">
+                 <span>${escHtml(g.label)}</span>
+                 <span style="color:var(--gold);font-weight:700;flex-shrink:0;">${(g.chance * 100).toFixed(2)}%</span>
+               </div>`
+            ).join('')}
+          </div>
+        </div>
+      `;
+
+      box.innerHTML = fxHtml + nativeHtml + exclHtml + globalHtml;
+      hydrateWikiImages(box);
+    }
+
+    // ===== 开箱触发 =====
+    function commitDrop(drop) {
+      state.history.unshift(drop);
+      saveState();
+      renderStats();
+      renderInventory();
+      showResultBanner(drop);
+    }
+
+    function openOne() {
+      if (isRolling) return;
+      const caseObj = getActiveCase();
+      const winner = rollSingle(caseObj);
+
+      if (state.skipAnim) {
+        commitDrop(winner);
+        playUnboxFanfare(winner);
+        return;
+      }
+
+      isRolling = true;
+      document.getElementById('btnOpen1').disabled = true;
+      document.getElementById('btnOpen10').disabled = true;
+
+      const wrap = document.getElementById('rouletteWrap');
+      const track = document.getElementById('rouletteTrack');
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(0px)';
+      track.innerHTML = '';
+
+      const totalCards = 46;
+      const winIndex = 36;
+      for (let i = 0; i < totalCards; i++) {
+        track.appendChild(makeCardEl(i === winIndex ? winner : rollSingle(caseObj)));
+      }
+      hydrateWikiImages(track);
+
+      const firstCard = track.children[0];
+      const cardW = firstCard ? firstCard.getBoundingClientRect().width : 162;
+      const gap = 8;
+      const jitter = (Math.random() - 0.5) * (cardW * 0.55);
+      const targetX = (wrap.clientWidth / 2) - (winIndex * (cardW + gap) + cardW / 2 + jitter);
+
+      track.getBoundingClientRect();
+      track.style.transition = 'transform 3.5s cubic-bezier(0.11, 0.78, 0.12, 1)';
+      track.style.transform = `translateX(${targetX}px)`;
+
+      if (state.soundOn) {
+        [0, 115, 250, 410, 600, 810, 1060, 1380, 1750, 2200, 2760].forEach(t => {
+          setTimeout(() => playTone(680, 0.03, 'square', 0.015), t);
+        });
+      }
+
+      setTimeout(() => {
+        isRolling = false;
+        document.getElementById('btnOpen1').disabled = false;
+        document.getElementById('btnOpen10').disabled = false;
+        commitDrop(winner);
+        playUnboxFanfare(winner);
+      }, 3650);
+    }
+
+    function openTen() {
+      if (isRolling) return;
+      const caseObj = getActiveCase();
+      let best = null;
+      for (let i = 0; i < 10; i++) {
+        const d = rollSingle(caseObj);
+        state.history.unshift(d);
+        if (!best || getDropTotalRef(d) > getDropTotalRef(best)) best = d;
+      }
+      saveState();
+      renderStats();
+      renderInventory();
+      if (best) {
+        showResultBanner(best);
+        playUnboxFanfare(best);
+      }
+    }
+
+    function refreshAll() {
+      renderCostModeUI();
+      renderCases();
+      renderStageInfo();
+      renderStats();
+      renderInventory();
+      renderContentsTable();
+      renderPoolsTab();
+    }
+
+    // ===== 初始化 =====
+    function init() {
+      loadState();
+
+      const cfgKeyRef = document.getElementById('cfgKeyRef');
+      const cfgKeyCny = document.getElementById('cfgKeyCny');
+      const cfgKeyUsd = document.getElementById('cfgKeyUsd');
+      const cfgSmissmas = document.getElementById('cfgSmissmas');
+      const cfgShowImages = document.getElementById('cfgShowImages');
+      const cfgSkipAnim = document.getElementById('cfgSkipAnim');
+      const cfgSound = document.getElementById('cfgSound');
+
+      cfgKeyRef.value = state.keyRef;
+      cfgKeyCny.value = state.keyCny;
+      cfgKeyUsd.value = state.keyUsd;
+      cfgSmissmas.checked = state.smissmasActive;
+      cfgShowImages.checked = state.showImages !== false;
+      cfgSkipAnim.checked = state.skipAnim;
+      cfgSound.checked = state.soundOn;
+
+      const syncSettings = () => {
+        state.keyRef = Math.max(1, parseFloat(cfgKeyRef.value) || 83);
+        state.keyCny = Math.max(0.1, parseFloat(cfgKeyCny.value) || 11.5);
+        state.keyUsd = Math.max(0.1, parseFloat(cfgKeyUsd.value) || 1.67);
+        state.smissmasActive = cfgSmissmas.checked;
+        state.showImages = cfgShowImages.checked;
+        state.skipAnim = cfgSkipAnim.checked;
+        state.soundOn = cfgSound.checked;
+        saveState();
+        refreshAll();
+        seedRoulettePreview();
+        if (state.history.length > 0 && document.getElementById('resultBanner').classList.contains('show')) {
+          showResultBanner(state.history[0]);
+        }
+        if (state.showImages) prewarmCaseImages(getActiveCase());
+      };
+      [cfgKeyRef, cfgKeyCny, cfgKeyUsd, cfgSmissmas, cfgShowImages, cfgSkipAnim, cfgSound].forEach(el => {
+        el.addEventListener('change', syncSettings);
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.costMode = btn.dataset.mode;
+          saveState();
+          refreshAll();
+        });
+      });
+
+      document.getElementById('btnOpen1').addEventListener('click', openOne);
+      document.getElementById('btnOpen10').addEventListener('click', openTen);
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        if (isRolling) return;
+        state.history = [];
+        saveState();
+        document.getElementById('resultBanner').classList.remove('show');
+        renderStats();
+        renderInventory();
+      });
+
+      document.getElementById('btnResetPrices').addEventListener('click', () => {
+        state.customPrices = {};
+        saveState();
+        renderContentsTable();
+      });
+
+      document.getElementById('invFilter').addEventListener('change', renderInventory);
+      document.getElementById('invSort').addEventListener('change', renderInventory);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      refreshAll();
+      seedRoulettePreview();
+      prewarmCaseImages(getActiveCase());
+    }
+
+    init();
+  </script>
+</body>
+</html>
